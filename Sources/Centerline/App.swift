@@ -33,6 +33,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var hotKeys: HotKeys!
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        if SpeechDiagnostics.runIfRequested() { return }
         model = PrompterModel()
         model.overlay = OverlayController(model: model)
         model.showEditor = { [weak self] in self?.showEditor() }
@@ -49,8 +50,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool { showEditor(); return true }
-    func applicationWillTerminate(_ notification: Notification) { model.speech.stop() }
-    @objc private func showEditor() { window.makeKeyAndOrderFront(nil); NSApplication.shared.activate(ignoringOtherApps: true) }
+    func applicationWillTerminate(_ notification: Notification) { model?.speech.stop() }
+    @objc private func showEditor() { guard let window else { return }; window.makeKeyAndOrderFront(nil); NSApplication.shared.activate(ignoringOtherApps: true) }
     @objc private func toggleOverlay() { model.setOverlay(!model.overlayVisible) }
     @objc private func toggleSpeech() { model.toggleListening() }
     @objc private func previousCue() { model.previous() }

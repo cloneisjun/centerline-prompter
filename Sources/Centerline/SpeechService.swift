@@ -4,17 +4,6 @@ import SwiftUI
 import PrompterCore
 import OSLog
 
-private final class AudioSink: @unchecked Sendable {
-    private let lock = NSLock()
-    private var request: SFSpeechAudioBufferRecognitionRequest?
-    func set(_ request: SFSpeechAudioBufferRecognitionRequest?) {
-        lock.lock(); self.request = request; lock.unlock()
-    }
-    func append(_ buffer: AVAudioPCMBuffer) {
-        lock.lock(); request?.append(buffer); lock.unlock()
-    }
-}
-
 @MainActor
 final class SpeechService: ObservableObject {
     @Published private(set) var isListening = false
@@ -28,11 +17,14 @@ final class SpeechService: ObservableObject {
     var onBoundary: (() -> Void)?
 
     private let engine = AVAudioEngine()
-    private let sink = AudioSink()
+    private let sink = SpeechAudioRelay()
     private var recognizer: SFSpeechRecognizer?
     private var request: SFSpeechAudioBufferRecognitionRequest?
     private var recognitionTask: SFSpeechRecognitionTask?
     private var rotationTimer: Timer?
+    private var handoffTimer: Timer?
+    private var rotationInterval: TimeInterval = 50
+    private var fileTask: Task<Void, Never>?
     private var retryTask: Task<Void, Never>?
     private var tapInstalled = false
     private var generation = UUID()
@@ -130,16 +122,57 @@ final class SpeechService: ObservableObject {
         }
     }
 
+    /// Diagnostic path: feeds a file at speaking speed, with no microphone or output device.
+    func startFileCheck(language: ScriptLanguage, url: URL, context: [String], rotationInterval: TimeInterval) async throws {
+        let authorization = await withCheckedContinuation { continuation in
+            SFSpeechRecognizer.requestAuthorization { continuation.resume(returning: $0) }
+        }
+        print("AUTHORIZED \(authorization.rawValue)"); fflush(stdout)
+        guard authorization == .authorized else {
+            throw NSError(domain: "SpeechCheck", code: 1, userInfo: [NSLocalizedDescriptionKey: "Speech permission is not authorized for this app"])
+        }
+        guard let service = SFSpeechRecognizer(locale: Locale(identifier: language.rawValue)), service.isAvailable else {
+            throw NSError(domain: "SpeechCheck", code: 2, userInfo: [NSLocalizedDescriptionKey: "Recognizer unavailable"])
+        }
+        let file = try AVAudioFile(forReading: url)
+        recognizer = service
+        localOnly = service.supportsOnDeviceRecognition
+        route = localOnly ? "기기 내 인식" : "Apple 서버 인식"
+        self.context = context
+        self.rotationInterval = rotationInterval
+        generation = UUID()
+        failures = 0
+        isListening = true
+        beginRecognitionTask()
+        let sink = self.sink
+        fileTask = Task { [weak self] in
+            do {
+                while !Task.isCancelled, file.framePosition < file.length {
+                    guard let buffer = AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: 1024) else { break }
+                    try file.read(into: buffer)
+                    sink.append(buffer)
+                    try await Task.sleep(nanoseconds: UInt64(Double(buffer.frameLength) / file.processingFormat.sampleRate * 1_000_000_000))
+                }
+                guard !Task.isCancelled else { return }
+                self?.request?.endAudio()
+            } catch {
+                if !Task.isCancelled { self?.stop(message: error.localizedDescription) }
+            }
+        }
+    }
+
     func stop(message: String = "일시정지 · 여기서 다시 시작할 수 있어요") {
         generation = UUID()
         taskID = UUID()
         retryTask?.cancel(); retryTask = nil
         rotationTimer?.invalidate(); rotationTimer = nil
+        handoffTimer?.invalidate(); handoffTimer = nil
+        fileTask?.cancel(); fileTask = nil
         if let engineObserver { NotificationCenter.default.removeObserver(engineObserver) }
         engineObserver = nil
         engine.stop()
         if tapInstalled { engine.inputNode.removeTap(onBus: 0); tapInstalled = false }
-        sink.set(nil)
+        sink.clear()
         request?.endAudio(); request = nil
         recognitionTask?.cancel(); recognitionTask = nil
         isListening = false; isStarting = false; level = 0
@@ -151,13 +184,14 @@ final class SpeechService: ObservableObject {
         if isListening { beginRecognitionTask() } else { onBoundary?() }
     }
 
-    private func beginRecognitionTask() {
+    private func beginRecognitionTask(preservingAudio: Bool = false) {
         guard isListening, let recognizer else { return }
         taskID = UUID()
         let identifier = taskID
         retryTask?.cancel(); retryTask = nil
         rotationTimer?.invalidate()
-        sink.set(nil)
+        handoffTimer?.invalidate(); handoffTimer = nil
+        if !preservingAudio { sink.clear() }
         recognitionTask?.cancel()
         request?.endAudio()
         onBoundary?()
@@ -194,21 +228,37 @@ final class SpeechService: ObservableObject {
                         self.scheduleRestart(after: Double(self.failures))
                     }
                 } else if result?.isFinal == true {
-                    self.scheduleRestart(after: 0.15)
+                    self.sink.hold()
+                    self.beginRecognitionTask(preservingAudio: true)
                 }
             }
         }
-        sink.set(request)
-        // Renew before the service's one-minute limit without stopping the microphone.
-        rotationTimer = Timer.scheduledTimer(withTimeInterval: 50, repeats: false) { [weak self] _ in
+        sink.connect { request.append($0) }
+        // Finish pending words before renewing; incoming audio is buffered meanwhile.
+        rotationTimer = Timer.scheduledTimer(withTimeInterval: rotationInterval, repeats: false) { [weak self] _ in
             Task { @MainActor in
                 guard let self, self.taskID == identifier else { return }
-                self.beginRecognitionTask()
+                self.finishAndRenew()
+            }
+        }
+    }
+
+    private func finishAndRenew() {
+        let identifier = taskID
+        sink.hold()
+        request?.endAudio()
+        recognitionTask?.finish()
+        handoffTimer = Timer.scheduledTimer(withTimeInterval: 2, repeats: false) { [weak self] _ in
+            Task { @MainActor in
+                guard let self, self.isListening, self.taskID == identifier else { return }
+                self.beginRecognitionTask(preservingAudio: true)
             }
         }
     }
 
     private func scheduleRestart(after seconds: Double) {
+        sink.hold()
+        handoffTimer?.invalidate(); handoffTimer = nil
         taskID = UUID()
         rotationTimer?.invalidate(); rotationTimer = nil
         let session = generation
@@ -216,7 +266,7 @@ final class SpeechService: ObservableObject {
         retryTask = Task { [weak self] in
             try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
             guard !Task.isCancelled, let self, self.isListening, self.generation == session else { return }
-            self.beginRecognitionTask()
+            self.beginRecognitionTask(preservingAudio: true)
         }
     }
 }

@@ -66,7 +66,8 @@ Apple의 `SFSpeechRecognizer`를 사용하며 별도 API 키나 유료 서비스
 - 대본은 `~/Library/Application Support/Centerline/draft.txt`에 자동 저장됩니다.
 - 설정은 `dev.hyeongjun.centerline`의 macOS 사용자 기본 설정에 저장됩니다.
 - 개인 대본·인식 결과는 Git 저장소에 포함하지 않습니다.
-- 음성 서비스의 길이 제한에 대비해 약 50초마다 인식 요청을 갱신합니다. 마이크 엔진은 유지하지만 갱신 순간의 인식 공백이 생길 수 있습니다.
+- 음성 서비스의 길이 제한에 대비해 약 50초마다 인식 요청을 갱신합니다. 마지막 결과를 받은 뒤 다음 요청을 시작하고, 전환·재연결 중 새로 들어오는 음성은 최대 4초까지 메모리에 보관해 이어서 처리합니다. 장시간 연결 장애나 인식 서버 자체의 지연까지 없애지는 못합니다.
+- 잠정 인식 결과의 끝부분이 틀려도, 앞에서 충분히 일치한 부분은 바로 반영합니다. 말하지 않은 문장 끝을 추정해 넘기지는 않습니다.
 - 숫자와 숫자 발음, 이름, 일본어 한자와 가나 표기 차이, 심한 의역은 아직 완전히 처리하지 못합니다. 문서의 실제 읽을 발음에 맞게 대본을 쓰면 좋습니다.
 
 ## 개발
@@ -79,6 +80,15 @@ swift run PrompterCoreChecks
 
 # 네 언어·여러 크기의 실제 AppKit 글자 배치와 프레임 이동 검사
 bash scripts/check-reading-surface.sh
+
+# 재연결 중 음성 보관, 순서, 일시정지 시 폐기 검사
+bash scripts/check-speech-audio.sh
+
+# 설치된 앱에 시험 음성을 파일로 직접 입력, 스피커·마이크 사용 없음
+# 최초 실행/재빌드 후 macOS 음성 인식 권한을 허용해야 할 수 있음
+python3 scripts/check-speech-recognition.py
+# 짧은 주기로 인식 세션 전환을 강제하는 검사
+python3 scripts/check-speech-recognition.py --language ja-JP --rotation 4
 
 # 로컬 서명한 앱 번들 빌드
 ./scripts/build-app.sh
@@ -97,7 +107,7 @@ build/Centerline.app/Contents/MacOS/Centerline --diagnose
 - `Tests/PrompterCoreTests`: 네 언어, 반복 발화, 부분 인식 수정, 세션 갱신 등 프레임워크 독립 실행형 회귀 검사.
 - `scripts`: 앱 번들·아이콘 생성 및 로컬 서명.
 
-자동 검사는 텍스트 매칭 로직을 검증합니다. 마이크 권한, 네트워크 음성 인식, Photo Booth와 마이크 동시 사용, 실제 녹화 결과 및 전체 화면/다중 모니터 동작은 별도 실사용 확인이 필요합니다. 자세한 현재 검증 범위는 [검증 기록](docs/validation.md)을 참고하세요.
+핵심 자동 검사는 텍스트 매칭과 음성 전달 로직을 검증합니다. 파일 입력 검사는 실제 Apple 인식기에 합성 음성을 말하는 속도로 전달하며, 권한과 해당 언어의 네트워크 조건에 영향을 받습니다. 마이크 권한, 네트워크 음성 인식, Photo Booth와 마이크 동시 사용, 실제 녹화 결과 및 전체 화면/다중 모니터 동작은 별도 실사용 확인이 필요합니다. 자세한 현재 검증 범위는 [검증 기록](docs/validation.md)을 참고하세요.
 
 ## 참고 자료
 

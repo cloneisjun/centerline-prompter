@@ -26,6 +26,9 @@ struct CoreChecks {
     static func main() {
         let suite = SpeechFollowerTests()
         let tests: [(String, () -> Void)] = [
+            ("Tentative ASR endings do not stall the spoken prefix", suite.testTentativeWrongEndingStillCreditsSpokenPrefix),
+            ("Tentative suffix cannot skip repeated sentences", suite.testTentativeSuffixCannotSkipARepeatedSentence),
+            ("Short shared prefixes do not accept unrelated speech", suite.testShortSharedPrefixIsNotEnoughToAcceptUnrelatedSpeech),
             ("Four languages", suite.testFourLanguagesFollowCumulativeSpeech),
             ("Traditional Chinese", suite.testTraditionalAndSimplifiedChineseAlign),
             ("Unicode normalization", suite.testNormalizationPreservesJapaneseVoicingAndKoreanSyllables),

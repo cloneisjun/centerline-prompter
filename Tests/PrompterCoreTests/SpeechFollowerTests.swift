@@ -2,6 +2,41 @@ import Foundation
 import PrompterCore
 
 final class SpeechFollowerTests {
+    func testTentativeWrongEndingStillCreditsSpokenPrefix() {
+        let cases = [
+            ("Hello everyone. Today I want to share how I practice a new language.", "Hello everyone Today I want to share how I practice a new sandwich", "Hello everyone Today I want to share how I practice a new"),
+            ("今日は、新しい言語を練習する方法についてお話しします。", "今日は新しい言語を練習する方法についてお花", "今日は新しい言語を練習する方法について"),
+            ("오늘은 새로운 언어를 연습하는 방법을 이야기하겠습니다.", "오늘은 새로운 언어를 연습하는 방법을 이야기할께", "오늘은 새로운 언어를 연습하는 방법을"),
+            ("今天我想和大家分享学习一门新语言的方法。", "今天我想和大家分享学习一门新语言的猫", "今天我想和大家分享学习一门新语言的")
+        ]
+        for (script, partial, spokenPrefix) in cases {
+            let document = ScriptDocument(script)
+            var follower = SpeechFollower(document: document)
+            let position = follower.consume(partial)
+            expectTrue(position >= ScriptNormalization.characters(spokenPrefix).count)
+            expectLess(position, document.characters.count)
+            expectEqual(follower.consume(partial), position)
+            expectEqual(follower.consume(script), document.characters.count)
+        }
+    }
+
+    func testTentativeSuffixCannotSkipARepeatedSentence() {
+        let document = ScriptDocument("Hello everyone. Hello everyone. Thank you for listening.")
+        var follower = SpeechFollower(document: document)
+        let partial = "Hello everyone toaster"
+        expectEqual(follower.consume(partial), document.cues[0].end)
+        for _ in 0..<5 { expectEqual(follower.consume(partial), document.cues[0].end) }
+        expectEqual(follower.consume("Hello everyone Hello everyone"), document.cues[1].end)
+    }
+
+    func testShortSharedPrefixIsNotEnoughToAcceptUnrelatedSpeech() {
+        let document = ScriptDocument("Today we discuss the future of education.")
+        var follower = SpeechFollower(document: document)
+        for unrelated in ["Today I ate a sandwich", "Today the weather is nice", "Today we went shopping"] {
+            expectEqual(follower.consume(unrelated), 0)
+        }
+    }
+
     func testFourLanguagesFollowCumulativeSpeech() {
         let cases: [(String, [String])] = [
             ("안녕하세요. 오늘은 새로운 이야기를 시작합니다.", ["안녕하세요", "안녕하세요 오늘은", "안녕하세요 오늘은 새로운 이야기를 시작합니다"]),

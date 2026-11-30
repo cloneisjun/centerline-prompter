@@ -46,7 +46,25 @@ public struct SpeechFollower {
         let minimum = min(4, max(1, cue.end - start))
         guard input.count >= minimum else { return position }
 
+        typealias Match = (end: Int, heardCount: Int, similarity: Double)
+        func match(_ costs: [Int], count: Int, threshold: Double) -> Match? {
+            var bestEnd: Int?
+            var bestCost = Int.max
+            for j in 1...script.count {
+                guard start + j >= position, script[j - 1] == input[count - 1] else { continue }
+                // Anchor on spoken characters, never infer an unspoken sentence ending.
+                if count >= 4 && (j < 2 || script[j - 2] != input[count - 2]) { continue }
+                if costs[j] < bestCost { bestCost = costs[j]; bestEnd = j }
+            }
+            guard let matched = bestEnd else { return nil }
+            let similarity = 1 - Double(bestCost) / Double(max(count, matched))
+            guard similarity >= threshold else { return nil }
+            return (matched, count, similarity)
+        }
+
         var previous = Array(0...script.count)
+        var stablePrefix: Match?
+        let prefixFloor = max(8, input.count - min(12, input.count / 2))
         for (i, char) in input.enumerated() {
             var row = [Int](repeating: 0, count: script.count + 1)
             row[0] = i + 1
@@ -55,26 +73,24 @@ public struct SpeechFollower {
                              previous[j - 1] + (char == script[j - 1] ? 0 : 1))
             }
             previous = row
+            let count = i + 1
+            if count >= prefixFloor, count < input.count,
+               let candidate = match(row, count: count, threshold: 0.90) {
+                stablePrefix = candidate
+            }
         }
 
-        var bestEnd: Int?
-        var bestCost = Int.max
-        for j in 1...script.count {
-            guard start + j >= position, script[j - 1] == input.last else { continue }
-            // Do not credit an unspoken tail just because it is near a match.
-            if input.count >= 4 && (j < 2 || script[j - 2] != input[input.count - 2]) { continue }
-            let cost = previous[j]
-            if cost < bestCost { bestCost = cost; bestEnd = j }
-        }
-        guard let matched = bestEnd else { confidence = 0; return position }
-        let similarity = 1 - Double(bestCost) / Double(max(input.count, matched))
         let threshold = input.count < 8 ? 1.0 : 0.76
-        guard similarity >= threshold else { confidence = 0; return position }
-        confidence = similarity
-        let newPosition = start + matched
+        // A provisional ASR suffix can be wrong while the preceding words are
+        // already reliable. Credit that prefix instead of waiting for a revision.
+        guard let matched = match(previous, count: input.count, threshold: threshold) ?? stablePrefix else {
+            confidence = 0; return position
+        }
+        confidence = matched.similarity
+        let newPosition = start + matched.end
         if newPosition > position {
             position = newPosition
-            checkpoints.append((heard, position))
+            checkpoints.append((Array(heard.prefix(offset + matched.heardCount)), position))
             if checkpoints.count > 100 { checkpoints.removeFirst(checkpoints.count - 100) }
         }
         return position
