@@ -151,7 +151,9 @@ struct OverlayView: View {
             ZStack {
                 RoundedRectangle(cornerRadius: 22).fill(.black.opacity(model.shade))
                 if model.currentCue != nil {
-                    ReadingTrack(model: model)
+                    ReadingSurface(cues: model.document.cues, position: model.position,
+                                   fontSize: model.fontSize, showPinyin: model.displaysPinyin,
+                                   showNext: model.showNext)
                 } else {
                     Text("대본을 붙여 넣어 주세요").foregroundStyle(.white).font(.title2)
                 }
@@ -165,94 +167,6 @@ struct OverlayView: View {
                 if !model.clickThrough {
                     RoundedRectangle(cornerRadius: 22).strokeBorder(.white.opacity(0.5), style: StrokeStyle(lineWidth: 1, dash: [5, 5]))
                 }
-            }
-        }
-    }
-}
-
-private struct CueHeights: PreferenceKey {
-    static let defaultValue: [Int: Double] = [:]
-    static func reduce(value: inout [Int: Double], nextValue: () -> [Int: Double]) {
-        value.merge(nextValue(), uniquingKeysWith: { _, new in new })
-    }
-}
-
-// Select the property wrapper on SDKs that also expose the newer State macro.
-private typealias ViewState<Value> = SwiftUI.State<Value>
-
-private struct ReadingTrack: View {
-    @ObservedObject var model: PrompterModel
-    @ViewState private var heights: [Int: Double] = [:]
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    private var advance: Double {
-        guard model.showNext, let cue = model.currentCue, model.nextCue != nil else { return 0 }
-        return ReadingMotion.advance(position: model.position, start: cue.start, end: cue.end)
-    }
-
-    private var visibleCues: ArraySlice<ScriptCue> {
-        let index = model.currentIndex
-        let lower = model.showNext ? max(0, index - 1) : index
-        let upper = model.showNext ? min(model.document.cues.count, index + 3) : index + 1
-        return model.document.cues[lower..<upper]
-    }
-
-    var body: some View {
-        GeometryReader { geometry in
-            ZStack(alignment: .top) {
-                ForEach(visibleCues) { cue in
-                    cueView(cue)
-                        .padding(.horizontal, 30)
-                        .frame(width: geometry.size.width)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .background(GeometryReader { bounds in
-                            Color.clear.preference(key: CueHeights.self, value: [cue.id: bounds.size.height])
-                        })
-                        .position(x: geometry.size.width / 2,
-                                  y: geometry.size.height / 2 + ReadingMotion.offset(
-                                    for: cue.id, current: model.currentIndex, advance: advance,
-                                    heights: heights, fallbackHeight: model.fontSize * 1.3,
-                                    spacing: max(24, model.fontSize * 0.8)))
-                }
-            }
-            .animation(reduceMotion ? nil : .easeInOut(duration: 0.42), value: model.position)
-            .onPreferenceChange(CueHeights.self) { measured in
-                if measured != heights { heights = measured }
-            }
-            .frame(width: geometry.size.width, height: geometry.size.height)
-            .mask(LinearGradient(stops: [
-                .init(color: .clear, location: 0),
-                .init(color: .clear, location: 48 / geometry.size.height),
-                .init(color: .white, location: 76 / geometry.size.height),
-                .init(color: .white, location: 0.90),
-                .init(color: .clear, location: 1)
-            ], startPoint: .top, endPoint: .bottom))
-            .clipped()
-        }
-        .allowsHitTesting(false)
-    }
-
-    private func cueView(_ cue: ScriptCue) -> some View {
-        let current = cue.id == model.currentIndex
-        let parts = cue.split(at: model.position)
-        let opacity = cue.id < model.currentIndex ? 0.18 : cue.id > model.currentIndex + 1 ? advance : 1
-        return VStack(spacing: 12) {
-            (current
-             ? Text(parts.read).foregroundColor(.white.opacity(0.38)) + Text(parts.unread).foregroundColor(.white)
-             : Text(cue.text).foregroundColor(.white.opacity(opacity)))
-                .font(.system(size: model.fontSize, weight: .semibold))
-                .multilineTextAlignment(.center).lineSpacing(8)
-                .fixedSize(horizontal: false, vertical: true)
-                .shadow(color: .black.opacity(0.95), radius: 3, y: 2)
-                .shadow(color: .black.opacity(0.8), radius: 10)
-            if model.displaysPinyin, let pinyin = cue.pinyin {
-                Text(pinyin)
-                    .font(.system(size: max(16, model.fontSize * 0.52), weight: .medium))
-                    .foregroundStyle(.white.opacity(current ? 0.92 : opacity))
-                    .multilineTextAlignment(.center).lineSpacing(4)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .shadow(color: .black, radius: 4, y: 1)
-                    .accessibilityLabel("한어병음: \(pinyin)")
             }
         }
     }

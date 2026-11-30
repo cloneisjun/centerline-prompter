@@ -57,14 +57,25 @@ struct CoreChecks {
                 expectEqual(ReadingMotion.advance(position: 30, start: 10, end: 30), 1)
                 expectEqual(ReadingMotion.advance(position: 40, start: 10, end: 30), 1)
             }),
-            ("Unequal cue heights remain continuous across a boundary", {
-                let heights = [0: 48.0, 1: 150.0, 2: 90.0, 3: 48.0]
-                for index in 0...3 {
-                    let before = ReadingMotion.offset(for: index, current: 1, advance: 1,
-                                                      heights: heights, fallbackHeight: 48, spacing: 30)
-                    let after = ReadingMotion.offset(for: index, current: 2, advance: 0,
-                                                     heights: heights, fallbackHeight: 48, spacing: 30)
-                    expectEqual(before, after)
+            ("Scroll destination cannot reverse during recognition", {
+                var scroll = ReadingScroller()
+                scroll.reset(to: 25)
+                scroll.follow(100)
+                scroll.follow(75)
+                expectEqual(scroll.target, 100)
+                scroll.reset(to: 0)
+                expectEqual(scroll.offset, 0)
+                expectEqual(scroll.target, 0)
+            }),
+            ("Rapid recognition updates preserve monotonic bounded frames", {
+                var scroll = ReadingScroller()
+                for frame in 0..<600 {
+                    if frame % 5 == 0 { scroll.follow(Double(frame) * 1.7) }
+                    let previous = scroll.offset
+                    scroll.step(seconds: 1 / 60)
+                    expectTrue(scroll.offset >= previous)
+                    expectTrue(scroll.offset <= scroll.target)
+                    expectTrue(scroll.offset - previous <= 8.000001)
                 }
             }),
             ("Disabled Dictation requires settings, not reconnecting", {

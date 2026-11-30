@@ -1,0 +1,196 @@
+import AppKit
+import SwiftUI
+import PrompterCore
+
+struct ReadingSurface: NSViewRepresentable {
+    let cues: [ScriptCue]
+    let position: Int
+    let fontSize: Double
+    let showPinyin: Bool
+    let showNext: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func makeNSView(context: Context) -> ReadingCanvas { ReadingCanvas() }
+
+    func updateNSView(_ view: ReadingCanvas, context: Context) {
+        view.update(cues: cues, position: position, fontSize: fontSize,
+                    showPinyin: showPinyin, showNext: showNext, reduceMotion: reduceMotion)
+    }
+}
+
+@MainActor
+final class ReadingCanvas: NSView {
+    private struct Row {
+        let cue: ScriptCue
+        let text: NSMutableAttributedString
+        let pinyin: NSAttributedString?
+        let frame: NSRect
+        let bodyHeight: CGFloat
+    }
+
+    private var cues: [ScriptCue] = []
+    private var rows: [Row] = []
+    private var position = 0
+    private var currentIndex = 0
+    private var fontSize = 38.0
+    private var showPinyin = false
+    private var showNext = true
+    private var reduceMotion = false
+    private var layoutWidth: CGFloat = -1
+    private var timer: Timer?
+    private var previousTick: TimeInterval = 0
+    private(set) var scroller = ReadingScroller()
+    private(set) var layoutPasses = 0
+
+    override var isFlipped: Bool { true }
+    override var isOpaque: Bool { false }
+    override func hitTest(_ point: NSPoint) -> NSView? { nil }
+
+    func update(cues: [ScriptCue], position: Int, fontSize: Double,
+                showPinyin: Bool, showNext: Bool, reduceMotion: Bool) {
+        let relayout = self.cues != cues || self.fontSize != fontSize || self.showPinyin != showPinyin
+            || layoutWidth != bounds.width
+        let reset = relayout || position < self.position || self.showNext != showNext
+        self.cues = cues
+        self.position = position
+        self.fontSize = fontSize
+        self.showPinyin = showPinyin
+        self.showNext = showNext
+        self.reduceMotion = reduceMotion
+        currentIndex = cues.firstIndex(where: { position < $0.end }) ?? max(0, cues.count - 1)
+        setAccessibilityElement(true)
+        setAccessibilityRole(.staticText)
+        setAccessibilityLabel("프롬프터 대본")
+        setAccessibilityValue(cues.dropFirst(currentIndex).prefix(showNext ? 2 : 1).map(\.text).joined(separator: "\n"))
+        if relayout { rebuildLayout() }
+        updateDestination(reset: reset || !showNext || reduceMotion)
+        needsDisplay = true
+    }
+
+    override func setFrameSize(_ newSize: NSSize) {
+        super.setFrameSize(newSize)
+        if layoutWidth != newSize.width {
+            rebuildLayout()
+            updateDestination(reset: true)
+        }
+        needsDisplay = true
+    }
+
+    private func attributed(_ text: String, size: Double, weight: NSFont.Weight, lineSpacing: Double) -> NSMutableAttributedString {
+        let paragraph = NSMutableParagraphStyle()
+        paragraph.alignment = .center
+        paragraph.lineSpacing = lineSpacing
+        paragraph.lineBreakMode = .byWordWrapping
+        return NSMutableAttributedString(string: text, attributes: [
+            .font: NSFont.systemFont(ofSize: size, weight: weight),
+            .foregroundColor: NSColor.white,
+            .paragraphStyle: paragraph
+        ])
+    }
+
+    private func height(of text: NSAttributedString, width: CGFloat) -> CGFloat {
+        ceil(text.boundingRect(with: NSSize(width: width, height: .greatestFiniteMagnitude),
+                               options: [.usesLineFragmentOrigin, .usesFontLeading]).height)
+    }
+
+    private func rebuildLayout() {
+        layoutWidth = bounds.width
+        guard layoutWidth > 60 else { rows = []; return }
+        layoutPasses += 1
+        let width = layoutWidth - 60
+        var top: CGFloat = 0
+        rows = cues.map { cue in
+            let text = attributed(cue.text, size: fontSize, weight: .semibold, lineSpacing: 8)
+            let bodyHeight = height(of: text, width: width)
+            let pinyin = showPinyin ? cue.pinyin.map {
+                attributed($0, size: max(16, fontSize * 0.52), weight: .medium, lineSpacing: 4)
+            } : nil
+            let rowHeight = bodyHeight + (pinyin.map { 12 + height(of: $0, width: width) } ?? 0)
+            let row = Row(cue: cue, text: text, pinyin: pinyin,
+                          frame: NSRect(x: 30, y: top, width: width, height: rowHeight), bodyHeight: bodyHeight)
+            top += rowHeight + max(24, fontSize * 0.8)
+            return row
+        }
+    }
+
+    private func updateDestination(reset: Bool) {
+        guard rows.indices.contains(currentIndex) else { stopTimer(); return }
+        let row = rows[currentIndex]
+        var destination = row.frame.midY
+        if showNext, rows.indices.contains(currentIndex + 1) {
+            let progress = ReadingMotion.advance(position: position, start: row.cue.start, end: row.cue.end)
+            destination += progress * (rows[currentIndex + 1].frame.midY - destination)
+        }
+        if reset {
+            scroller.reset(to: destination)
+            stopTimer()
+        } else {
+            scroller.follow(destination)
+            startTimerIfNeeded()
+        }
+    }
+
+    private func startTimerIfNeeded() {
+        guard timer == nil, scroller.target > scroller.offset else { return }
+        previousTick = ProcessInfo.processInfo.systemUptime
+        let timer = Timer(timeInterval: 1 / 60, repeats: true) { [weak self] timer in
+            MainActor.assumeIsolated {
+                guard let self else { timer.invalidate(); return }
+                let now = ProcessInfo.processInfo.systemUptime
+                self.advanceFrame(seconds: now - self.previousTick)
+                self.previousTick = now
+            }
+        }
+        self.timer = timer
+        RunLoop.main.add(timer, forMode: .common)
+    }
+
+    func advanceFrame(seconds: Double) {
+        let moving = scroller.step(seconds: seconds)
+        needsDisplay = true
+        if !moving { stopTimer() }
+    }
+
+    private func stopTimer() { timer?.invalidate(); timer = nil }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        if window == nil { stopTimer() }
+        else { startTimerIfNeeded() }
+    }
+
+    func frame(forCue index: Int) -> NSRect? {
+        guard rows.indices.contains(index) else { return nil }
+        return rows[index].frame.offsetBy(dx: 0, dy: bounds.midY - scroller.offset)
+    }
+
+    override func draw(_ dirtyRect: NSRect) {
+        NSGraphicsContext.saveGraphicsState()
+        // Clip only at the window edges; upcoming text never fades out on a cue change.
+        NSBezierPath(rect: NSRect(x: 0, y: 52, width: bounds.width, height: max(0, bounds.height - 52))).addClip()
+        let shadow = NSShadow()
+        shadow.shadowColor = NSColor.black.withAlphaComponent(0.9)
+        shadow.shadowBlurRadius = 5
+        shadow.shadowOffset = NSSize(width: 0, height: -1)
+        shadow.set()
+        for (index, row) in rows.enumerated() {
+            guard showNext || index == currentIndex,
+                  let frame = frame(forCue: index), frame.intersects(bounds) else { continue }
+            let fullRange = NSRange(location: 0, length: row.text.length)
+            row.text.addAttribute(.foregroundColor, value: NSColor.white, range: fullRange)
+            let readLength = (row.cue.split(at: position).read as NSString).length
+            if readLength > 0 {
+                row.text.addAttribute(.foregroundColor, value: NSColor.white.withAlphaComponent(0.38),
+                                      range: NSRange(location: 0, length: min(readLength, row.text.length)))
+            }
+            row.text.draw(with: NSRect(x: frame.minX, y: frame.minY, width: frame.width, height: row.bodyHeight),
+                          options: [.usesLineFragmentOrigin, .usesFontLeading])
+            if let pinyin = row.pinyin {
+                pinyin.draw(with: NSRect(x: frame.minX, y: frame.minY + row.bodyHeight + 12,
+                                        width: frame.width, height: frame.height - row.bodyHeight - 12),
+                            options: [.usesLineFragmentOrigin, .usesFontLeading])
+            }
+        }
+        NSGraphicsContext.restoreGraphicsState()
+    }
+}
