@@ -20,12 +20,18 @@ struct ReadingSurface: NSViewRepresentable {
 
 @MainActor
 final class ReadingCanvas: NSView {
-    private struct Row {
-        let cue: ScriptCue
+    private struct Line {
+        let range: NSRange
         let text: NSMutableAttributedString
         let pinyin: NSAttributedString?
-        let frame: NSRect
+        let top: CGFloat
         let bodyHeight: CGFloat
+        let height: CGFloat
+    }
+    private struct Row {
+        let cue: ScriptCue
+        let lines: [Line]
+        let frame: NSRect
     }
 
     private var cues: [ScriptCue] = []
@@ -80,7 +86,7 @@ final class ReadingCanvas: NSView {
         let paragraph = NSMutableParagraphStyle()
         paragraph.alignment = .center
         paragraph.lineSpacing = lineSpacing
-        paragraph.lineBreakMode = .byWordWrapping
+        paragraph.lineBreakMode = .byClipping
         return NSMutableAttributedString(string: text, attributes: [
             .font: NSFont.systemFont(ofSize: size, weight: weight),
             .foregroundColor: NSColor.white,
@@ -100,18 +106,29 @@ final class ReadingCanvas: NSView {
         let width = layoutWidth - 60
         var top: CGFloat = 0
         rows = cues.map { cue in
-            let text = attributed(cue.text, size: fontSize, weight: .semibold, lineSpacing: 8)
-            let bodyHeight = height(of: text, width: width)
-            let pinyin = showPinyin ? cue.pinyin.map {
-                attributed($0, size: max(16, fontSize * 0.52), weight: .medium, lineSpacing: 4)
-            } : nil
-            let rowHeight = bodyHeight + (pinyin.map { 12 + height(of: $0, width: width) } ?? 0)
-            let row = Row(cue: cue, text: text, pinyin: pinyin,
-                          frame: NSRect(x: 30, y: top, width: width, height: rowHeight), bodyHeight: bodyHeight)
+            let font = NSFont.systemFont(ofSize: fontSize, weight: .semibold)
+            let rubySize = max(16, fontSize * 0.52)
+            let rubyFont = showPinyin ? NSFont.systemFont(ofSize: rubySize, weight: .medium) : nil
+            let wrapped = BalancedLineLayout.lines(cue: cue, font: font, pinyinFont: rubyFont, width: width - 4)
+            var lineTop: CGFloat = 0
+            let lines = wrapped.map { wrapped -> Line in
+                let text = attributed(wrapped.text, size: fontSize, weight: .semibold, lineSpacing: 0)
+                let bodyHeight = ceil(text.size().height)
+                let pinyin = wrapped.pinyin.map { attributed($0, size: rubySize, weight: .medium, lineSpacing: 0) }
+                let height = bodyHeight + (pinyin.map { 6 + ceil($0.size().height) } ?? 0)
+                let line = Line(range: wrapped.range, text: text, pinyin: pinyin, top: lineTop, bodyHeight: bodyHeight, height: height)
+                lineTop += height + 8
+                return line
+            }
+            let rowHeight = max(1, lineTop - 8)
+            let row = Row(cue: cue, lines: lines, frame: NSRect(x: 30, y: top, width: width, height: rowHeight))
             top += rowHeight + max(24, fontSize * 0.8)
             return row
         }
     }
+
+    func lineTexts(forCue index: Int) -> [String] { rows[index].lines.map { $0.text.string } }
+    func lineWidths(forCue index: Int) -> [CGFloat] { rows[index].lines.map { max($0.text.size().width, $0.pinyin?.size().width ?? 0) } }
 
     private func updateDestination(reset: Bool) {
         guard rows.indices.contains(currentIndex) else { stopTimer(); return }
@@ -176,21 +193,22 @@ final class ReadingCanvas: NSView {
         for (index, row) in rows.enumerated() {
             guard showNext || index == currentIndex,
                   let frame = frame(forCue: index), frame.intersects(bounds) else { continue }
-            let fullRange = NSRange(location: 0, length: row.text.length)
-            row.text.addAttribute(.foregroundColor, value: NSColor.white, range: fullRange)
             let readLength = (row.cue.split(at: position).read as NSString).length
-            if readLength > 0 {
-                row.text.addAttribute(.foregroundColor, value: NSColor.white.withAlphaComponent(0.38),
-                                      range: NSRange(location: 0, length: min(readLength, row.text.length)))
-            }
-            row.text.draw(with: NSRect(x: frame.minX, y: frame.minY, width: frame.width, height: row.bodyHeight),
-                          options: [.usesLineFragmentOrigin, .usesFontLeading])
-            if let pinyin = row.pinyin {
-                pinyin.draw(with: NSRect(x: frame.minX, y: frame.minY + row.bodyHeight + 12,
-                                        width: frame.width, height: frame.height - row.bodyHeight - 12),
-                            options: [.usesLineFragmentOrigin, .usesFontLeading])
+            for line in row.lines {
+                let fullRange = NSRange(location: 0, length: line.text.length)
+                line.text.addAttribute(.foregroundColor, value: NSColor.white, range: fullRange)
+                let read = max(0, min(line.text.length, readLength - line.range.location))
+                if read > 0 {
+                    line.text.addAttribute(.foregroundColor, value: NSColor.white.withAlphaComponent(0.38), range: NSRange(location: 0, length: read))
+                }
+                line.text.draw(in: NSRect(x: frame.minX, y: frame.minY + line.top, width: frame.width, height: line.bodyHeight))
+                if let pinyin = line.pinyin {
+                    pinyin.draw(in: NSRect(x: frame.minX, y: frame.minY + line.top + line.bodyHeight + 6,
+                                          width: frame.width, height: line.height - line.bodyHeight - 6))
+                }
             }
         }
+
         NSGraphicsContext.restoreGraphicsState()
     }
 }

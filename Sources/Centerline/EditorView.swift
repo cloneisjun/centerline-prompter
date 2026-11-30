@@ -103,8 +103,7 @@ struct EditorView: View {
                         sectionLabel("VOICE / 음성 따라가기")
                         VStack(alignment: .leading, spacing: 10) {
                             Text(model.speech.capability(for: model.language)).font(.system(size: 12, weight: .medium)).fixedSize(horizontal: false, vertical: true)
-                            Toggle("기기 내 인식만 허용", isOn: $model.onDeviceOnly).toggleStyle(.checkbox).font(.system(size: 12))
-                            Text("기기 내 인식을 우선 사용합니다. 해당 모델이 없으면 마이크 음성과 대본의 인식 힌트가 Apple에 전송될 수 있습니다.")
+                            Text("네 언어 모두 기기 안에서 처리합니다. 처음 모델을 준비할 때만 인터넷이 필요하며, 읽는 동안 음성이나 대본을 서버로 전송하지 않습니다.")
                                 .font(.system(size: 11)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                             HStack(spacing: 3) {
                                 ForEach(0..<22) { index in

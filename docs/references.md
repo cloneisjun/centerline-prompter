@@ -23,4 +23,4 @@ Centerline은 Photo Booth 창 중앙, 클릭 통과, 한국어 UI, 필요한 네
 - [NSPanel nonactivatingPanel](https://developer.apple.com/documentation/appkit/nswindow/stylemask-swift.struct/nonactivatingpanel): 다른 앱의 활성 상태를 빼앗지 않는 패널.
 - [ignoresMouseEvents](https://developer.apple.com/documentation/appkit/nswindow/ignoresmouseevents): 클릭 통과.
 
-macOS 26 이상의 SpeechAnalyzer / SpeechTranscriber는 후속 개선 후보입니다. 현재 구현은 macOS 14 이상에서도 동작하는 SFSpeechRecognizer를 사용하고, 언어 모델이 없는 경우 서버 인식 여부를 명시합니다.
+v0.3부터 macOS 26 이상의 [SpeechAnalyzer](https://developer.apple.com/documentation/speech/speechanalyzer)와 [SpeechTranscriber](https://developer.apple.com/documentation/speech/speechtranscriber)를 사용합니다. [AssetInventory](https://developer.apple.com/documentation/speech/assetinventory)로 필요한 언어 모델을 설치하며, volatile/fast 결과를 연속으로 처리합니다. 위 SFSpeechRecognizer 자료는 초기 버전의 참고 기록입니다.

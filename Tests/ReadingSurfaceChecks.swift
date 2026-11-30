@@ -26,6 +26,14 @@ struct ReadingSurfaceChecks {
                                     showPinyin: pinyin, showNext: true, reduceMotion: false)
                     }
                     update(0)
+                    for cue in document.cues {
+                        let lines = view.lineTexts(forCue: cue.id)
+                        require(ScriptNormalization.characters(lines.joined()) == ScriptNormalization.characters(cue.text), "Wrapping lost content")
+                        require(view.lineWidths(forCue: cue.id).allSatisfy { $0 <= width - 60 + 0.2 }, "Text or pinyin overflow")
+                        if lines.count > 1, let last = lines.last {
+                            require(ScriptNormalization.characters(last).count >= 2, "Orphaned sentence ending: \(last)")
+                        }
+                    }
                     let layoutPasses = view.layoutPasses
                     let initialCenters = document.cues.map { view.frame(forCue: $0.id)!.midY }
                     var lastPosition = 0

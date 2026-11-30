@@ -26,6 +26,12 @@ struct CoreChecks {
     static func main() {
         let suite = SpeechFollowerTests()
         let tests: [(String, () -> Void)] = [
+            ("Single-character scripts ignore unrelated long speech", suite.testSingleCharacterScriptIgnoresUnrelatedLongSpeech),
+            ("Recover after noisy Japanese words and omissions", suite.testNoisyPrefixAndSkippedPhraseCanRecover),
+            ("Recovery rejects replayed repeated sentences", suite.testRecoveryCannotAdvanceReplayedRepeatedSentence),
+            ("Long corrupted hypotheses recover near current position", suite.testOversizedCorruptedHypothesisRecoversNearCurrentCue),
+            ("Layout changes preserve recognition context", suite.testLayoutChangesKeepRecognitionContext),
+            ("Local transcription ranges replace without duplication", suite.testLocalTimelineReplacesTentativeRanges),
             ("Tentative ASR endings do not stall the spoken prefix", suite.testTentativeWrongEndingStillCreditsSpokenPrefix),
             ("Tentative suffix cannot skip repeated sentences", suite.testTentativeSuffixCannotSkipARepeatedSentence),
             ("Short shared prefixes do not accept unrelated speech", suite.testShortSharedPrefixIsNotEnoughToAcceptUnrelatedSpeech),

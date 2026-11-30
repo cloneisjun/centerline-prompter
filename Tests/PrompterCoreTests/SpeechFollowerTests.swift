@@ -2,6 +2,61 @@ import Foundation
 import PrompterCore
 
 final class SpeechFollowerTests {
+    func testSingleCharacterScriptIgnoresUnrelatedLongSpeech() {
+        var follower = SpeechFollower(document: ScriptDocument("あ"))
+        expectEqual(follower.consume("今日は別の話をしています"), 0)
+        expectEqual(follower.consume("あ"), 1)
+    }
+
+    func testNoisyPrefixAndSkippedPhraseCanRecover() {
+        let script = "本来の仕事の上に、エージェントの管理という、根本的に別の種類の仕事が加わったんです。次のボトルネックは人間の判断です。"
+        let document = ScriptDocument(script, visualWidth: 78)
+        var follower = SpeechFollower(document: document)
+        follower.consume("トライの仕事の上にエージェントが管理と言う")
+        let before = follower.position
+        follower.consume("トライの仕事の上にエージェントが管理と言う 誤認識があっても 根本的に別の種類の仕事が加わったんです")
+        expectGreater(follower.position, before)
+        expectTrue(follower.position >= document.cues[1].end)
+        follower.consume("トライの仕事の上にエージェントが管理と言う 誤認識があっても 根本的に別の種類の仕事が加わったんです 次のボトルネックは人間の判断です")
+        expectEqual(follower.position, document.characters.count)
+    }
+
+    func testRecoveryCannotAdvanceReplayedRepeatedSentence() {
+        let document = ScriptDocument("Welcome to the presentation. Welcome to the presentation. The final topic is independent learning.")
+        var follower = SpeechFollower(document: document)
+        follower.consume("Welcome to the presentation")
+        let position = follower.position
+        follower.consume("Some unrelated noise Welcome to the presentation")
+        expectEqual(follower.position, position)
+    }
+
+    func testOversizedCorruptedHypothesisRecoversNearCurrentCue() {
+        let document = ScriptDocument("Today we learn a new language together. Next we practice speaking clearly.")
+        var follower = SpeechFollower(document: document)
+        follower.consume(String(repeating: "noise", count: 140) + " Today we learn a new language together")
+        expectEqual(follower.position, document.cues[0].end)
+        follower.consume(String(repeating: "noise", count: 140) + " Today we learn a new language together Next we practice speaking clearly")
+        expectEqual(follower.position, document.characters.count)
+    }
+
+    func testLayoutChangesKeepRecognitionContext() {
+        let text = "We are building a better future together. Every person can learn a new language."
+        var follower = SpeechFollower(document: ScriptDocument(text))
+        follower.consume("We are building a better")
+        follower.updateDocumentLayout(ScriptDocument(text, visualWidth: 16))
+        follower.consume("We are building a better future together")
+        expectEqual(follower.position, ScriptNormalization.characters("We are building a better future together").count)
+    }
+
+    func testLocalTimelineReplacesTentativeRanges() {
+        var timeline = SpeechTimeline()
+        expectEqual(timeline.replace(start: 0, end: 1, text: "Hello"), "Hello")
+        expectEqual(timeline.replace(start: 0, end: 2, text: "Hello everyone"), "Hello everyone")
+        expectEqual(timeline.replace(start: 2, end: 3, text: "Today"), "Hello everyone Today")
+        expectEqual(timeline.replace(start: 2, end: 4, text: "Today we begin"), "Hello everyone Today we begin")
+        expectEqual(timeline.replace(start: 0, end: 4, text: "Hello everyone Today we begin"), "Hello everyone Today we begin")
+    }
+
     func testTentativeWrongEndingStillCreditsSpokenPrefix() {
         let cases = [
             ("Hello everyone. Today I want to share how I practice a new language.", "Hello everyone Today I want to share how I practice a new sandwich", "Hello everyone Today I want to share how I practice a new"),
@@ -234,8 +289,8 @@ final class SpeechFollowerTests {
     func testNarrowCuesKeepWholeSentencePinyinContext() {
         let text = "今天重庆的银行行长喜欢音乐。"
         let narrow = ScriptDocument(text, visualWidth: 12, language: .chinese)
-        expectTrue(narrow.cues[0].text.hasSuffix("银"))
-        expectTrue(narrow.cues[1].pinyin?.hasPrefix("háng háng zhǎng") == true)
+        expectTrue(narrow.cues.contains { $0.text.contains("银行") })
+        expectTrue(narrow.cues.contains { $0.pinyin?.contains("yín háng") == true })
         let wide = ScriptDocument(text, language: .chinese)
         expectEqual(narrow.characters, wide.characters)
     }

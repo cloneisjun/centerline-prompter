@@ -10,11 +10,15 @@ struct CenterlineMain {
         if CommandLine.arguments.contains("--diagnose") {
             print("pinyin: bundledEngine=\(ChineseReading.isAvailable) sample=\(ChineseReading.pinyin(for: "你好，世界。") ?? "MISSING")")
             print("samples: \(ScriptLanguage.allCases.map { "\($0.rawValue)=\($0.sample.count)" }.joined(separator: " "))")
-            for language in ScriptLanguage.allCases {
-                let recognizer = SFSpeechRecognizer(locale: Locale(identifier: language.rawValue))
-                print("\(language.rawValue): supported=\(recognizer != nil) available=\(recognizer?.isAvailable ?? false) onDevice=\(recognizer?.supportsOnDeviceRecognition ?? false)")
+            Task {
+                let installed = await SpeechTranscriber.installedLocales
+                for language in ScriptLanguage.allCases {
+                    let locale = await SpeechTranscriber.supportedLocale(equivalentTo: Locale(identifier: language.rawValue))
+                    print("\(language.rawValue): localSupported=\(locale != nil) installed=\(locale.map { installed.contains($0) } ?? false) serverFallback=false")
+                }
+                exit(ChineseReading.isAvailable && !ScriptLanguage.allCases.contains(where: { $0.sample.isEmpty }) ? 0 : 1)
             }
-            if !ChineseReading.isAvailable || ScriptLanguage.allCases.contains(where: { $0.sample.isEmpty }) { exit(1) }
+            RunLoop.main.run()
             return
         }
         let app = NSApplication.shared

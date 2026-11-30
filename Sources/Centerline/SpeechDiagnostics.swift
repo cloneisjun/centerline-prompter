@@ -17,10 +17,10 @@ enum SpeechDiagnostics {
         }
         // Capture evidence without LaunchServices stdout redirection.
         freopen(args[index + 3] + ".jsonl", "w", stdout)
-        print("START silent file recognition auth=\(SFSpeechRecognizer.authorizationStatus().rawValue) bundle=\(Bundle.main.bundleIdentifier ?? "unknown")"); fflush(stdout)
+        print("START silent local file recognition"); fflush(stdout)
         let panel = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 420, height: 130), styleMask: [.titled], backing: .buffered, defer: false)
         panel.title = "Centerline · 무음 음성 인식 검사"
-        let label = NSTextField(wrappingLabelWithString: "스피커와 마이크를 사용하지 않습니다.\nmacOS 음성 인식 허용 후 자동으로 검사합니다.")
+        let label = NSTextField(wrappingLabelWithString: "스피커와 마이크를 사용하지 않습니다.\n기기 안에서 음성 추적을 검사하고 있습니다.")
         label.frame = NSRect(x: 24, y: 32, width: 372, height: 60)
         panel.contentView?.addSubview(label)
         panel.center()

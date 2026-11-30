@@ -14,7 +14,6 @@ final class PrompterModel: ObservableObject {
     @Published var shade: Double { didSet { defaults.set(shade, forKey: "shade") } }
     @Published var overlayWidth: Double { didSet { defaults.set(overlayWidth, forKey: "overlayWidth") } }
     @Published var verticalOffset: Double { didSet { defaults.set(verticalOffset, forKey: "verticalOffset") } }
-    @Published var onDeviceOnly: Bool { didSet { speech.stop(); defaults.set(onDeviceOnly, forKey: "onDeviceOnly") } }
     @Published var clickThrough = true
     @Published var followPhotoBooth = true
     @Published var showNext = true
@@ -48,7 +47,6 @@ final class PrompterModel: ObservableObject {
         shade = min(0.75, max(0, defaults.object(forKey: "shade") as? Double ?? 0.20))
         overlayWidth = min(1000, max(360, defaults.object(forKey: "overlayWidth") as? Double ?? 680))
         verticalOffset = min(300, max(-300, defaults.double(forKey: "verticalOffset")))
-        onDeviceOnly = defaults.bool(forKey: "onDeviceOnly")
         showPinyin = defaults.object(forKey: "showPinyin") as? Bool ?? true
         speech.onBoundary = { [weak self] in self?.follower.beginUtterance() }
         speech.onTranscript = { [weak self] text in
@@ -71,7 +69,7 @@ final class PrompterModel: ObservableObject {
         guard !document.cues.isEmpty else { return }
         if isFinished { seek(index: 0) }
         setOverlay(true)
-        Task { await speech.start(language: language, onDeviceOnly: onDeviceOnly, context: document.cues.map(\.text)) }
+        Task { await speech.start(language: language, context: document.cues.map(\.text)) }
     }
 
     func seek(index: Int) {
@@ -96,9 +94,7 @@ final class PrompterModel: ObservableObject {
         guard visualWidth != lastVisualWidth else { return }
         lastVisualWidth = visualWidth
         document = ScriptDocument(String(script.prefix(50_000)), visualWidth: visualWidth, language: language)
-        follower = SpeechFollower(document: document)
-        follower.seek(to: position)
-        speech.resetRecognitionContext()
+        follower.updateDocumentLayout(document)
     }
     func setOverlay(_ visible: Bool) {
         overlayVisible = visible

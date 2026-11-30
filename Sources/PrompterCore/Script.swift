@@ -37,6 +37,7 @@ public struct ScriptCue: Identifiable, Equatable {
     public let start: Int
     public let end: Int
     public let pinyin: String?
+    public let pinyinSyllables: [String]?
 
     public func split(at position: Int) -> (read: String, unread: String) {
         let target = max(0, position - start)
@@ -75,7 +76,7 @@ public struct ScriptDocument {
         }
         if !buffer.isEmpty { parts.append(buffer) }
 
-        var chunks: [(text: String, pinyin: String?)] = []
+        var chunks: [(text: String, pinyin: String?, syllables: [String]?)] = []
         for part in parts {
             var remaining = part.trimmingCharacters(in: .whitespacesAndNewlines)
             // Resolve polyphonic characters before wrapping so a narrow overlay
@@ -83,19 +84,8 @@ public struct ScriptDocument {
             let readings = language == .chinese ? ChineseReading.syllables(for: remaining) : nil
             var sourceOffset = 0
             while !remaining.isEmpty {
-                var width = 0
-                var cut = remaining.endIndex
-                var lastSpace: String.Index?
-                for i in remaining.indices {
-                    let ch = remaining[i]
-                    width += ch.isASCII ? 1 : 2
-                    if ch.isWhitespace { lastSpace = i }
-                    if width > max(12, visualWidth) {
-                        cut = lastSpace ?? i
-                        break
-                    }
-                }
-                if cut == remaining.startIndex { cut = remaining.index(after: cut) }
+                let count = TextBreaks.balancedPrefix(in: remaining, visualWidth: visualWidth)
+                let cut = remaining.index(remaining.startIndex, offsetBy: max(1, count))
                 let chunk = String(remaining[..<cut]).trimmingCharacters(in: .whitespaces)
                 if !ScriptNormalization.characters(chunk).isEmpty {
                     let reading: String?
@@ -104,7 +94,7 @@ public struct ScriptDocument {
                     } else {
                         reading = language == .chinese ? ChineseReading.pinyin(for: chunk) : nil
                     }
-                    chunks.append((chunk, reading))
+                    chunks.append((chunk, reading, readings.map { Array($0.dropFirst(sourceOffset).prefix(chunk.count)) }))
                 }
                 let consumed = remaining.distance(from: remaining.startIndex, to: cut)
                 let tail = String(remaining[cut...])
@@ -117,7 +107,7 @@ public struct ScriptDocument {
         for chunk in chunks {
             let start = stream.count
             stream += ScriptNormalization.characters(chunk.text)
-            result.append(ScriptCue(id: result.count, text: chunk.text, start: start, end: stream.count, pinyin: chunk.pinyin))
+            result.append(ScriptCue(id: result.count, text: chunk.text, start: start, end: stream.count, pinyin: chunk.pinyin, pinyinSyllables: chunk.syllables))
         }
         cues = result
         characters = stream

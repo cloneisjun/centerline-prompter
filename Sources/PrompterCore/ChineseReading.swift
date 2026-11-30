@@ -30,7 +30,7 @@ public enum ChineseReading {
         return engine.syllables(for: simplified(text))
     }
 
-    static func format(_ syllables: [String], source: String) -> String {
+    public static func format(_ syllables: [String], source: String) -> String {
         let characters = Array(source)
         var result = ""
         var previous: Character?
