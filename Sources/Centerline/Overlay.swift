@@ -47,7 +47,7 @@ final class OverlayController {
         let available = screen.visibleFrame
         let width = min(model.overlayWidth, available.width - 32, target?.width ?? 1100)
         let height = model.displaysPinyin
-            ? min(540, model.fontSize * 6 + (model.showNext ? 150 : 95))
+            ? min(580, model.fontSize * 6 + (model.showNext ? 185 : 95))
             : min(440, model.fontSize * 5 + (model.showNext ? 120 : 65))
         let size = NSSize(width: max(300, width), height: height)
         model.reflow(width: size.width)
@@ -121,12 +121,23 @@ struct OverlayView: View {
                     .frame(width: geometry.size.width)
                     .position(x: geometry.size.width / 2, y: geometry.size.height * (model.displaysPinyin && model.showNext ? 0.44 : 0.5))
                     if model.showNext, let next = model.nextCue, !model.isFinished {
-                        Text(next.text).font(.system(size: model.fontSize * 0.48, weight: .medium))
-                            .foregroundStyle(.white.opacity(0.62)).multilineTextAlignment(.center)
-                            .lineLimit(2).shadow(color: .black, radius: 3, y: 1)
-                            .padding(.horizontal, 32)
-                            .frame(width: geometry.size.width)
-                            .position(x: geometry.size.width / 2, y: geometry.size.height * 0.86)
+                        VStack(spacing: 6) {
+                            Text(next.text).font(.system(size: model.fontSize * 0.48, weight: .medium))
+                                .foregroundStyle(.white.opacity(0.62)).multilineTextAlignment(.center)
+                                .lineLimit(2).shadow(color: .black, radius: 3, y: 1)
+                            if model.displaysPinyin, let pinyin = next.pinyin {
+                                Text(pinyin)
+                                    .font(.system(size: max(13, model.fontSize * 0.36), weight: .medium))
+                                    .foregroundStyle(.white.opacity(0.62))
+                                    .multilineTextAlignment(.center).lineSpacing(3)
+                                    .lineLimit(3).minimumScaleFactor(0.75)
+                                    .shadow(color: .black, radius: 3, y: 1)
+                                    .accessibilityLabel("다음 문장 한어병음: \(pinyin)")
+                            }
+                        }
+                        .padding(.horizontal, 32)
+                        .frame(width: geometry.size.width)
+                        .position(x: geometry.size.width / 2, y: geometry.size.height * (model.displaysPinyin ? 0.84 : 0.86))
                     }
                 } else {
                     Text("대본을 붙여 넣어 주세요").foregroundStyle(.white).font(.title2)
