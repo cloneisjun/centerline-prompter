@@ -46,7 +46,9 @@ final class OverlayController {
         guard let screen else { return }
         let available = screen.visibleFrame
         let width = min(model.overlayWidth, available.width - 32, target?.width ?? 1100)
-        let height = min(440, model.fontSize * 5 + (model.showNext ? 120 : 65))
+        let height = model.displaysPinyin
+            ? min(540, model.fontSize * 6 + (model.showNext ? 150 : 95))
+            : min(440, model.fontSize * 5 + (model.showNext ? 120 : 65))
         let size = NSSize(width: max(300, width), height: height)
         model.reflow(width: size.width)
         let placement = !model.followPhotoBooth ? "직접 배치" : target != nil ? "Photo Booth 중앙" : "화면 중앙 · Photo Booth를 열면 따라갑니다"
@@ -97,15 +99,27 @@ struct OverlayView: View {
                 RoundedRectangle(cornerRadius: 22).fill(.black.opacity(model.shade))
                 if let cue = model.currentCue {
                     let parts = cue.split(at: model.position)
-                    (Text(parts.read).foregroundColor(.white.opacity(0.38)) + Text(parts.unread).foregroundColor(.white))
-                        .font(.system(size: model.fontSize, weight: .semibold))
-                        .multilineTextAlignment(.center)
-                        .lineSpacing(8)
-                        .shadow(color: .black.opacity(0.95), radius: 3, y: 2)
-                        .shadow(color: .black.opacity(0.8), radius: 10)
-                        .padding(.horizontal, 30)
-                        .frame(width: geometry.size.width, height: geometry.size.height * 0.64)
-                        .position(x: geometry.size.width / 2, y: geometry.size.height / 2)
+                    VStack(spacing: 12) {
+                        (Text(parts.read).foregroundColor(.white.opacity(0.38)) + Text(parts.unread).foregroundColor(.white))
+                            .font(.system(size: model.fontSize, weight: .semibold))
+                            .multilineTextAlignment(.center)
+                            .lineSpacing(8)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .shadow(color: .black.opacity(0.95), radius: 3, y: 2)
+                            .shadow(color: .black.opacity(0.8), radius: 10)
+                        if model.displaysPinyin, let pinyin = cue.pinyin {
+                            Text(pinyin)
+                                .font(.system(size: max(16, model.fontSize * 0.52), weight: .medium))
+                                .foregroundStyle(.white.opacity(0.92))
+                                .multilineTextAlignment(.center).lineSpacing(4)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .shadow(color: .black, radius: 4, y: 1)
+                                .accessibilityLabel("한어병음: \(pinyin)")
+                        }
+                    }
+                    .padding(.horizontal, 30)
+                    .frame(width: geometry.size.width)
+                    .position(x: geometry.size.width / 2, y: geometry.size.height * (model.displaysPinyin && model.showNext ? 0.44 : 0.5))
                     if model.showNext, let next = model.nextCue, !model.isFinished {
                         Text(next.text).font(.system(size: model.fontSize * 0.48, weight: .medium))
                             .foregroundStyle(.white.opacity(0.62)).multilineTextAlignment(.center)

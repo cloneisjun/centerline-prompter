@@ -42,7 +42,13 @@ struct CoreChecks {
             ("Read highlighting", suite.testDisplayHighlightDoesNotLoseText),
             ("Decimal numbers", suite.testNumbersWithDecimalAreNotSplitAsSentences),
             ("Narrow overlay reflow", suite.testNarrowOverlayReflowsWithoutLosingContent),
-            ("Bounded forward search", suite.testLaterMatchingSentenceDoesNotCauseLargeJump)
+            ("Bounded forward search", suite.testLaterMatchingSentenceDoesNotCauseLargeJump),
+            ("Bundled samples in four languages", suite.testSampleScriptsLoadAndFollowInAllFourLanguages),
+            ("Pinyin tones and polyphones", suite.testPinyinIncludesTonesAndContextualPronunciation),
+            ("Pinyin does not affect speech tracking", suite.testPinyinIsDisplayOnlyAndSimplifiesChinese),
+            ("Pinyin context survives reflow", suite.testNarrowCuesKeepWholeSentencePinyinContext),
+            ("Mixed text and emoji in pinyin", suite.testPinyinHandlesMixedTextAndEmoji),
+            ("Simplified Chinese preference migration", suite.testTraditionalLanguagePreferenceMigratesToSimplified)
         ]
         for (name, run) in tests {
             let before = failures.count

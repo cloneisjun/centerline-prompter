@@ -46,7 +46,12 @@ struct EditorView: View {
                                         Button { model.seek(index: cue.id) } label: {
                                             HStack(alignment: .top, spacing: 13) {
                                                 Text(String(format: "%02d", cue.id + 1)).font(.system(size: 11, design: .monospaced)).foregroundStyle(.secondary).frame(width: 22)
-                                                Text(cue.text).font(.system(size: 19)).multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading)
+                                                VStack(alignment: .leading, spacing: 6) {
+                                                    Text(cue.text).font(.system(size: 19))
+                                                    if model.displaysPinyin, let pinyin = cue.pinyin {
+                                                        Text(pinyin).font(.system(size: 14)).foregroundStyle(.secondary)
+                                                    }
+                                                }.multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading)
                                             }.padding(14).background(cue.id == model.currentIndex ? accent.opacity(0.10) : .clear, in: RoundedRectangle(cornerRadius: 9))
                                         }.buttonStyle(.plain).id(cue.id)
                                     }
@@ -82,6 +87,11 @@ struct EditorView: View {
                         }
                         VStack(alignment: .leading, spacing: 11) {
                             Toggle("다음 문장 미리 보기", isOn: $model.showNext)
+                            if model.language == .chinese {
+                                Toggle("본문 아래 한어병음 표시", isOn: $model.showPinyin)
+                                Text("성조를 포함해 자동으로 표시합니다. ‘구간별 보기’에서도 확인할 수 있어요.")
+                                    .font(.system(size: 11)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                            }
                             Toggle("Photo Booth 중앙 따라가기", isOn: $model.followPhotoBooth)
                             Toggle("클릭 통과", isOn: $model.clickThrough)
                             Text(model.placement).font(.system(size: 11)).foregroundStyle(.secondary)

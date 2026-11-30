@@ -10,6 +10,10 @@
 
 Centerline은 Photo Booth 창 중앙, 클릭 통과, 한국어 UI, 필요한 네 언어 선택에 범위를 맞춘 독립 Swift 구현입니다. 위 프로젝트의 소스 파일을 포함하지 않았습니다. 기능 소개와 문서에서 설계 방향을 참고했습니다.
 
+## 병음 변환
+
+[pinyin-pro](https://github.com/zh-lx/pinyin-pro) 3.29.5 (MIT)의 브라우저용 번들을 포함합니다. macOS JavaScriptCore 안에서 실행하므로 변환 시 인터넷이나 Node.js가 필요하지 않습니다. 문맥에 맞는 다음자 발음과 성조를 사용하고, 화면 줄 나눔 전에 문장 전체를 변환해 발음 문맥을 유지합니다. 정확한 파일과 라이선스 정보는 [외부 코드 고지](../THIRD_PARTY_NOTICES.md)에 있습니다.
+
 ## Apple 공식 문서
 
 - [SFSpeechRecognizer](https://developer.apple.com/documentation/speech/sfspeechrecognizer): 언어별 인식기, 서비스 사용 가능 여부, 인식 요청 길이 제한.

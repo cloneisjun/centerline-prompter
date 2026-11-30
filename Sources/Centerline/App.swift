@@ -8,10 +8,13 @@ import PrompterCore
 struct CenterlineMain {
     @MainActor static func main() {
         if CommandLine.arguments.contains("--diagnose") {
+            print("pinyin: bundledEngine=\(ChineseReading.isAvailable) sample=\(ChineseReading.pinyin(for: "你好，世界。") ?? "MISSING")")
+            print("samples: \(ScriptLanguage.allCases.map { "\($0.rawValue)=\($0.sample.count)" }.joined(separator: " "))")
             for language in ScriptLanguage.allCases {
                 let recognizer = SFSpeechRecognizer(locale: Locale(identifier: language.rawValue))
                 print("\(language.rawValue): supported=\(recognizer != nil) available=\(recognizer?.isAvailable ?? false) onDevice=\(recognizer?.supportsOnDeviceRecognition ?? false)")
             }
+            if !ChineseReading.isAvailable || ScriptLanguage.allCases.contains(where: { $0.sample.isEmpty }) { exit(1) }
             return
         }
         let app = NSApplication.shared

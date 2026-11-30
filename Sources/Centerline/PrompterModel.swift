@@ -8,7 +8,8 @@ import UniformTypeIdentifiers
 final class PrompterModel: ObservableObject {
     let speech = SpeechService()
     @Published var script: String { didSet { rebuild(); saveScript() } }
-    @Published var language: ScriptLanguage { didSet { speech.stop(); defaults.set(language.rawValue, forKey: "language") } }
+    @Published var language: ScriptLanguage { didSet { defaults.set(language.rawValue, forKey: "language"); rebuild() } }
+    @Published var showPinyin: Bool { didSet { defaults.set(showPinyin, forKey: "showPinyin") } }
     @Published var fontSize: Double { didSet { defaults.set(fontSize, forKey: "fontSize") } }
     @Published var shade: Double { didSet { defaults.set(shade, forKey: "shade") } }
     @Published var overlayWidth: Double { didSet { defaults.set(overlayWidth, forKey: "overlayWidth") } }
@@ -36,11 +37,11 @@ final class PrompterModel: ObservableObject {
         let folder = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("Centerline", isDirectory: true)
         scriptURL = folder.appendingPathComponent("draft.txt")
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        let language = ScriptLanguage(rawValue: UserDefaults.standard.string(forKey: "language") ?? "ko-KR") ?? .korean
+        let language = ScriptLanguage.restoring(UserDefaults.standard.string(forKey: "language"))
         self.language = language
         let text = (try? String(contentsOf: scriptURL, encoding: .utf8)) ?? language.sample
         script = text
-        let initialDocument = ScriptDocument(text)
+        let initialDocument = ScriptDocument(text, language: language)
         document = initialDocument
         follower = SpeechFollower(document: initialDocument)
         fontSize = min(64, max(24, defaults.object(forKey: "fontSize") as? Double ?? 38))
@@ -48,6 +49,7 @@ final class PrompterModel: ObservableObject {
         overlayWidth = min(1000, max(360, defaults.object(forKey: "overlayWidth") as? Double ?? 680))
         verticalOffset = min(300, max(-300, defaults.double(forKey: "verticalOffset")))
         onDeviceOnly = defaults.bool(forKey: "onDeviceOnly")
+        showPinyin = defaults.object(forKey: "showPinyin") as? Bool ?? true
         speech.onBoundary = { [weak self] in self?.follower.beginUtterance() }
         speech.onTranscript = { [weak self] text in
             guard let self else { return }
@@ -62,6 +64,7 @@ final class PrompterModel: ObservableObject {
     var nextCue: ScriptCue? { document.cues.indices.contains(currentIndex + 1) ? document.cues[currentIndex + 1] : nil }
     var isFinished: Bool { !document.characters.isEmpty && position >= document.characters.count }
     var progress: Double { document.characters.isEmpty ? 0 : Double(position) / Double(document.characters.count) }
+    var displaysPinyin: Bool { language == .chinese && showPinyin }
 
     func toggleListening() {
         if speech.isListening || speech.isStarting { speech.stop(); return }
@@ -89,10 +92,10 @@ final class PrompterModel: ObservableObject {
 
     func previous() { seek(index: isFinished ? currentIndex : currentIndex - 1) }
     func reflow(width: Double) {
-        let visualWidth = max(16, Int((width - 60) / fontSize * 5))
+        let visualWidth = max(16, Int((width - 60) / fontSize * (displaysPinyin ? 3.5 : 5)))
         guard visualWidth != lastVisualWidth else { return }
         lastVisualWidth = visualWidth
-        document = ScriptDocument(String(script.prefix(50_000)), visualWidth: visualWidth)
+        document = ScriptDocument(String(script.prefix(50_000)), visualWidth: visualWidth, language: language)
         follower = SpeechFollower(document: document)
         follower.seek(to: position)
         speech.resetRecognitionContext()
@@ -135,7 +138,7 @@ final class PrompterModel: ObservableObject {
 
     private func rebuild() {
         speech.stop(message: "대본이 변경되었습니다 · 처음부터 준비됐어요")
-        document = ScriptDocument(String(script.prefix(50_000)), visualWidth: lastVisualWidth)
+        document = ScriptDocument(String(script.prefix(50_000)), visualWidth: lastVisualWidth, language: language)
         follower = SpeechFollower(document: document)
         position = 0
         if script.count > 50_000 { fileError = "대본은 앞의 50,000자까지만 표시합니다. 파일을 나눠 주세요." }

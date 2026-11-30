@@ -6,7 +6,7 @@ let package = Package(
     platforms: [.macOS(.v14)],
     products: [.executable(name: "Centerline", targets: ["Centerline"])],
     targets: [
-        .target(name: "PrompterCore"),
+        .target(name: "PrompterCore", resources: [.copy("Resources")]),
         .executableTarget(name: "Centerline", dependencies: ["PrompterCore"]),
         .executableTarget(name: "PrompterCoreChecks", dependencies: ["PrompterCore"], path: "Tests/PrompterCoreTests")
     ],
