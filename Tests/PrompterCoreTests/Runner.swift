@@ -50,6 +50,23 @@ struct CoreChecks {
             ("Pinyin context survives reflow", suite.testNarrowCuesKeepWholeSentencePinyinContext),
             ("Mixed text and emoji in pinyin", suite.testPinyinHandlesMixedTextAndEmoji),
             ("Simplified Chinese preference migration", suite.testTraditionalLanguagePreferenceMigratesToSimplified),
+            ("Reading motion waits until halfway, then follows speech", {
+                expectEqual(ReadingMotion.advance(position: 10, start: 10, end: 30), 0)
+                expectEqual(ReadingMotion.advance(position: 20, start: 10, end: 30), 0)
+                expectEqual(ReadingMotion.advance(position: 25, start: 10, end: 30), 0.5)
+                expectEqual(ReadingMotion.advance(position: 30, start: 10, end: 30), 1)
+                expectEqual(ReadingMotion.advance(position: 40, start: 10, end: 30), 1)
+            }),
+            ("Unequal cue heights remain continuous across a boundary", {
+                let heights = [0: 48.0, 1: 150.0, 2: 90.0, 3: 48.0]
+                for index in 0...3 {
+                    let before = ReadingMotion.offset(for: index, current: 1, advance: 1,
+                                                      heights: heights, fallbackHeight: 48, spacing: 30)
+                    let after = ReadingMotion.offset(for: index, current: 2, advance: 0,
+                                                     heights: heights, fallbackHeight: 48, spacing: 30)
+                    expectEqual(before, after)
+                }
+            }),
             ("Disabled Dictation requires settings, not reconnecting", {
                 let error = NSError(domain: "kLSRErrorDomain", code: 201,
                                     userInfo: [NSLocalizedDescriptionKey: "Siri and Dictation are disabled"])
