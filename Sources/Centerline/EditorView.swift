@@ -131,6 +131,10 @@ struct EditorView: View {
             HStack {
                 Circle().fill(model.speech.isListening ? accent : ink.opacity(0.3)).frame(width: 6, height: 6)
                 Text(model.speech.status).font(.system(size: 12)).lineLimit(2)
+                if let action = model.speech.actionRequired {
+                    Button("받아쓰기 설정 열기") { NSWorkspace.shared.open(action.settingsURL) }
+                        .font(.system(size: 12))
+                }
                 Spacer()
                 Text(model.speech.isListening ? model.speech.route : "Photo Booth에서 녹화를 시작하세요")
                     .font(.system(size: 11)).foregroundStyle(.secondary)

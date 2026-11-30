@@ -1,4 +1,5 @@
 import Foundation
+import PrompterCore
 
 private var failures: [String] = []
 private func check(_ condition: Bool, _ detail: String, file: StaticString, line: UInt) {
@@ -48,7 +49,25 @@ struct CoreChecks {
             ("Pinyin does not affect speech tracking", suite.testPinyinIsDisplayOnlyAndSimplifiesChinese),
             ("Pinyin context survives reflow", suite.testNarrowCuesKeepWholeSentencePinyinContext),
             ("Mixed text and emoji in pinyin", suite.testPinyinHandlesMixedTextAndEmoji),
-            ("Simplified Chinese preference migration", suite.testTraditionalLanguagePreferenceMigratesToSimplified)
+            ("Simplified Chinese preference migration", suite.testTraditionalLanguagePreferenceMigratesToSimplified),
+            ("Disabled Dictation requires settings, not reconnecting", {
+                let error = NSError(domain: "kLSRErrorDomain", code: 201,
+                                    userInfo: [NSLocalizedDescriptionKey: "Siri and Dictation are disabled"])
+                expectEqual(SpeechFailure.requiringUserAction(error), .dictationDisabled)
+            }),
+            ("Wrapped Dictation failure preserves recovery action", {
+                let underlying = NSError(domain: "kLSRErrorDomain", code: 201)
+                let error = NSError(domain: "kAFAssistantErrorDomain", code: 1101,
+                                    userInfo: [NSUnderlyingErrorKey: underlying])
+                expectEqual(SpeechFailure.requiringUserAction(error), .dictationDisabled)
+            }),
+            ("Unrelated failures retain reconnect behavior", {
+                for error in [NSError(domain: NSURLErrorDomain, code: 201),
+                              NSError(domain: "kLSRErrorDomain", code: 203),
+                              NSError(domain: "kAFAssistantErrorDomain", code: 1101)] {
+                    expectEqual(SpeechFailure.requiringUserAction(error), nil)
+                }
+            })
         ]
         for (name, run) in tests {
             let before = failures.count

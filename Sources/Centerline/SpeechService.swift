@@ -2,6 +2,7 @@ import AVFoundation
 import Speech
 import SwiftUI
 import PrompterCore
+import OSLog
 
 private final class AudioSink: @unchecked Sendable {
     private let lock = NSLock()
@@ -22,6 +23,7 @@ final class SpeechService: ObservableObject {
     @Published private(set) var transcript = ""
     @Published private(set) var level: Double = 0
     @Published private(set) var route = ""
+    @Published private(set) var actionRequired: SpeechFailure?
     var onTranscript: ((String) -> Void)?
     var onBoundary: (() -> Void)?
 
@@ -40,6 +42,7 @@ final class SpeechService: ObservableObject {
     private var context: [String] = []
     private var engineObserver: NSObjectProtocol?
     private var capabilities: [ScriptLanguage: String] = [:]
+    private let logger = Logger(subsystem: "dev.hyeongjun.centerline", category: "speech")
 
     func capability(for language: ScriptLanguage) -> String {
         if let cached = capabilities[language] { return cached }
@@ -55,6 +58,7 @@ final class SpeechService: ObservableObject {
         generation = UUID()
         let session = generation
         isStarting = true
+        actionRequired = nil
         status = "마이크와 음성 인식 권한 확인 중…"
         let authorization = await withCheckedContinuation { continuation in
             SFSpeechRecognizer.requestAuthorization { continuation.resume(returning: $0) }
@@ -139,6 +143,7 @@ final class SpeechService: ObservableObject {
         request?.endAudio(); request = nil
         recognitionTask?.cancel(); recognitionTask = nil
         isListening = false; isStarting = false; level = 0
+        actionRequired = nil
         status = message
     }
 
@@ -171,16 +176,25 @@ final class SpeechService: ObservableObject {
                     self.status = "듣고 있어요 · 읽은 만큼 따라갑니다"
                     self.failures = 0
                     self.onTranscript?(text)
-                    if result.isFinal { self.scheduleRestart(after: 0.15); return }
                 }
+                guard self.isListening, self.taskID == identifier else { return }
                 if let error {
+                    let failure = error as NSError
+                    self.logger.error("Recognition failed: domain=\(failure.domain, privacy: .public) code=\(failure.code)")
+                    if let action = SpeechFailure.requiringUserAction(error) {
+                        self.stop(message: action.message)
+                        self.actionRequired = action
+                        return
+                    }
                     self.failures += 1
                     if self.failures > 3 {
-                        self.stop(message: "음성 인식이 중단되었습니다. 연결을 확인하고 다시 시작하세요. (\((error as NSError).code))")
+                        self.stop(message: "음성 인식이 중단되었습니다. 연결을 확인하고 다시 시작하세요. (\(failure.domain) \(failure.code))")
                     } else {
                         self.status = "음성 인식 재연결 중…"
                         self.scheduleRestart(after: Double(self.failures))
                     }
+                } else if result?.isFinal == true {
+                    self.scheduleRestart(after: 0.15)
                 }
             }
         }
