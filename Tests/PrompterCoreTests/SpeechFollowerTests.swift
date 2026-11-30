@@ -1,0 +1,164 @@
+import Foundation
+import PrompterCore
+
+final class SpeechFollowerTests {
+    func testFourLanguagesFollowCumulativeSpeech() {
+        let cases: [(String, [String])] = [
+            ("안녕하세요. 오늘은 새로운 이야기를 시작합니다.", ["안녕하세요", "안녕하세요 오늘은", "안녕하세요 오늘은 새로운 이야기를 시작합니다"]),
+            ("こんにちは。今日は新しい物語をお話しします。", ["こんにちは", "こんにちは今日は", "こんにちは今日は新しい物語をお話しします"]),
+            ("Hello everyone. Today we begin a new story.", ["hello everyone", "hello everyone today we", "hello everyone today we begin a new story"]),
+            ("大家好。今天我们开始一个新的故事。", ["大家好", "大家好今天我们", "大家好今天我们开始一个新的故事"])
+        ]
+        for (script, hypotheses) in cases {
+            let document = ScriptDocument(script)
+            var follower = SpeechFollower(document: document)
+            var previous = 0
+            for hypothesis in hypotheses {
+                let position = follower.consume(hypothesis)
+                expectGreater(position, previous, script)
+                previous = position
+            }
+            expectEqual(follower.position, document.characters.count, script)
+        }
+    }
+
+    func testTraditionalAndSimplifiedChineseAlign() {
+        let document = ScriptDocument("歡迎大家。這是我們的學習時間。")
+        var follower = SpeechFollower(document: document)
+        follower.consume("欢迎大家这是我们的学习时间")
+        expectEqual(follower.position, document.characters.count)
+    }
+
+    func testNormalizationPreservesJapaneseVoicingAndKoreanSyllables() {
+        expectNotEqual(ScriptNormalization.characters("か"), ScriptNormalization.characters("が"))
+        expectEqual(ScriptNormalization.characters("안 녕 하 세 요!"), Array("안녕하세요"))
+        expectEqual(ScriptNormalization.characters("Ｈｅｌｌｏ，WORLD!"), Array("helloworld"))
+    }
+
+    func testSilenceAndUnrelatedSpeechDoNotAdvance() {
+        var follower = SpeechFollower(document: ScriptDocument("Today we discuss the future of education."))
+        for text in ["", "um", "the weather is really nice outside", "testing the microphone"] {
+            expectEqual(follower.consume(text), 0)
+        }
+    }
+
+    func testRepeatedCallbacksCannotSkipRepeatedSentences() {
+        let document = ScriptDocument("Hello everyone. Hello everyone. This is the end.")
+        var follower = SpeechFollower(document: document)
+        follower.consume("hello everyone")
+        expectEqual(follower.position, document.cues[0].end)
+        for _ in 0..<10 { follower.consume("hello everyone") }
+        expectEqual(follower.position, document.cues[0].end)
+        follower.consume("hello everyone hello everyone")
+        expectEqual(follower.position, document.cues[1].end)
+    }
+
+    func testPartialRecognitionDoesNotCompleteUnspokenTail() {
+        let document = ScriptDocument("Welcome to our presentation today. Next sentence.")
+        var follower = SpeechFollower(document: document)
+        follower.consume("Welcome to our presentation")
+        expectLess(follower.position, document.cues[0].end)
+        expectEqual(document.cueIndex(at: follower.position), 0)
+    }
+
+    func testMinorRecognitionErrorsAreTolerated() {
+        let document = ScriptDocument("Welcome to our presentation about the future.")
+        var follower = SpeechFollower(document: document)
+        follower.consume("welcome to the presentation about the future")
+        expectEqual(follower.position, document.characters.count)
+    }
+
+    func testRevisedPartialNeverMovesBackward() {
+        var follower = SpeechFollower(document: ScriptDocument("We are building a better future together."))
+        follower.consume("we are building a better")
+        let position = follower.position
+        follower.consume("we are building")
+        expectEqual(follower.position, position)
+        follower.consume("we are building a better future together")
+        expectEqual(follower.position, follower.document.characters.count)
+    }
+
+    func testNewRecognitionTaskContinuesAtCurrentPosition() {
+        let document = ScriptDocument("첫 번째 문장을 읽습니다. 이제 두 번째 문장을 읽습니다.")
+        var follower = SpeechFollower(document: document)
+        follower.consume("첫 번째 문장을 읽습니다")
+        follower.beginUtterance()
+        follower.consume("이제 두 번째 문장을 읽습니다")
+        expectEqual(follower.position, document.characters.count)
+    }
+
+    func testManualSeekReanchorsRecognition() {
+        let document = ScriptDocument("First sentence. Second sentence. Third sentence.")
+        var follower = SpeechFollower(document: document)
+        follower.seek(to: document.cues[2].start)
+        follower.consume("third sentence")
+        expectEqual(follower.position, document.characters.count)
+        follower.seek(to: 0)
+        follower.consume("first sentence")
+        expectEqual(follower.position, document.cues[0].end)
+    }
+
+    func testShortCuesCanAdvanceWithoutReadingNextCue() {
+        let document = ScriptDocument("네. 다음 문장입니다.")
+        var follower = SpeechFollower(document: document)
+        follower.consume("네")
+        expectEqual(follower.position, document.cues[0].end)
+    }
+
+    func testLongSessionUsesStableCheckpoints() {
+        let sentences = (1...70).map { "This is sentence number \($0) about a different subject." }
+        let document = ScriptDocument(sentences.joined(separator: " "))
+        var follower = SpeechFollower(document: document)
+        var heard = ""
+        for sentence in sentences {
+            heard += " " + sentence
+            follower.consume(heard)
+        }
+        expectEqual(follower.position, document.characters.count)
+    }
+
+    func testPunctuationOnlyAndEmptyDocuments() {
+        for script in ["", " \n ", "。！？ ..."] {
+            let document = ScriptDocument(script)
+            expectTrue(document.cues.isEmpty)
+            var follower = SpeechFollower(document: document)
+            expectEqual(follower.consume("hello"), 0)
+        }
+    }
+
+    func testCueSplittingRetainsAllSpokenContent() {
+        let script = String(repeating: "日本語の長い文章を確認します", count: 15) + "。\n" + String(repeating: "Long English sentence with multiple words ", count: 12)
+        let document = ScriptDocument(script)
+        expectGreater(document.cues.count, 10)
+        expectEqual(document.characters, ScriptNormalization.characters(script))
+        expectTrue(document.cues.allSatisfy { $0.end > $0.start && $0.text.count <= 78 })
+    }
+
+    func testDisplayHighlightDoesNotLoseText() {
+        let cue = ScriptDocument("안녕하세요, 여러분!").cues[0]
+        let split = cue.split(at: 5)
+        expectEqual(split.read, "안녕하세요")
+        expectEqual(split.read + split.unread, cue.text)
+    }
+
+    func testNumbersWithDecimalAreNotSplitAsSentences() {
+        let document = ScriptDocument("The value is 3.14 today.")
+        expectEqual(document.cues.count, 1)
+    }
+
+    func testNarrowOverlayReflowsWithoutLosingContent() {
+        let script = "화면 폭을 좁혀도 현재 읽는 위치와 대본의 내용이 유지되어야 합니다. 日本語でも同じように表示します。"
+        let wide = ScriptDocument(script)
+        let narrow = ScriptDocument(script, visualWidth: 16)
+        expectGreater(narrow.cues.count, wide.cues.count)
+        expectEqual(narrow.characters, wide.characters)
+        expectTrue(narrow.cues.allSatisfy { $0.text.count <= 16 })
+    }
+
+    func testLaterMatchingSentenceDoesNotCauseLargeJump() {
+        let document = ScriptDocument("We must begin with the opening remarks. " + String(repeating: "This important section needs to be read. ", count: 8) + "Thank you for watching.")
+        var follower = SpeechFollower(document: document)
+        follower.consume("thank you for watching")
+        expectEqual(follower.position, 0)
+    }
+}

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+    <key>CFBundleExecutable</key><string>Centerline</string>
+    <key>CFBundleIdentifier</key><string>dev.hyeongjun.centerline</string>
+    <key>CFBundleName</key><string>Centerline</string>
+    <key>CFBundleDisplayName</key><string>Centerline</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleShortVersionString</key><string>0.1.0</string>
+    <key>CFBundleVersion</key><string>1</string>
+    <key>CFBundleIconFile</key><string>AppIcon</string>
+    <key>LSMinimumSystemVersion</key><string>14.0</string>
+    <key>NSHighResolutionCapable</key><true/>
+    <key>NSPrincipalClass</key><string>NSApplication</string>
+    <key>NSMicrophoneUsageDescription</key><string>읽고 있는 대본 위치를 따라가기 위해 마이크를 사용합니다. 오디오 파일은 저장하지 않습니다.</string>
+    <key>NSSpeechRecognitionUsageDescription</key><string>말한 부분을 인식해 대본을 자동으로 넘깁니다. 기기 내 모델이 없는 언어는 음성과 인식 힌트가 Apple에 전송될 수 있습니다.</string>
+    <key>NSHumanReadableCopyright</key><string>Copyright © 2026 Hyeongjun Jang.</string>
+</dict></plist>

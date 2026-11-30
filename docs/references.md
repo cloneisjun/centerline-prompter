@@ -1,0 +1,22 @@
+# 오픈소스 조사와 구현 선택
+
+확인일: 2026-11-30. GitHub의 README와 라이선스 정보를 확인했습니다. 직접 설치해 인식 정확도를 비교한 결과는 아닙니다.
+
+| 프로젝트 | 확인한 기능 | 이번 요구와의 관계 |
+| --- | --- | --- |
+| [Textream](https://github.com/f/textream), MIT | macOS, 실시간 발화 위치 추적, 떠 있는 창, 화면 상단 오버레이, 수동 이동 | 가장 가까운 기존 제품. 오버레이와 발화 추적을 별도 기능으로 설계하는 참고 사례 |
+| [Notchy](https://github.com/lucianodiisouza/notchy-desktop-macos), MIT | SwiftUI + AppKit, 노치 프롬프터, 음성 크기 기반 스크롤과 단어 추적 모드 구분 | ‘소리가 나면 스크롤’과 ‘실제 대본 위치 추적’을 구분하는 참고 사례 |
+| [PromptPad](https://github.com/Yukk1No/promptpad), MIT | iOS/Android용, 네 언어 지원을 README에서 명시, 발화와 대본 매칭 | 언어별 공백 유무와 오인식 처리가 필요함을 보여 주는 사례. macOS 오버레이 앱은 아님 |
+
+Centerline은 Photo Booth 창 중앙, 클릭 통과, 한국어 UI, 필요한 네 언어 선택에 범위를 맞춘 독립 Swift 구현입니다. 위 프로젝트의 소스 파일을 포함하지 않았습니다. 기능 소개와 문서에서 설계 방향을 참고했습니다.
+
+## Apple 공식 문서
+
+- [SFSpeechRecognizer](https://developer.apple.com/documentation/speech/sfspeechrecognizer): 언어별 인식기, 서비스 사용 가능 여부, 인식 요청 길이 제한.
+- [supportedLocales](https://developer.apple.com/documentation/speech/sfspeechrecognizer/supportedlocales()): 언어 지원과 실제 가용성은 다름.
+- [SFSpeechRecognitionRequest](https://developer.apple.com/documentation/speech/sfspeechrecognitionrequest): `requiresOnDeviceRecognition`, 부분 결과, 인식 힌트.
+- [Speech recognition authorization](https://developer.apple.com/documentation/speech/sfspeechrecognizer/requestauthorization(_:)): 사용 목적 설명과 권한 요청.
+- [NSPanel nonactivatingPanel](https://developer.apple.com/documentation/appkit/nswindow/stylemask-swift.struct/nonactivatingpanel): 다른 앱의 활성 상태를 빼앗지 않는 패널.
+- [ignoresMouseEvents](https://developer.apple.com/documentation/appkit/nswindow/ignoresmouseevents): 클릭 통과.
+
+macOS 26 이상의 SpeechAnalyzer / SpeechTranscriber는 후속 개선 후보입니다. 현재 구현은 macOS 14 이상에서도 동작하는 SFSpeechRecognizer를 사용하고, 언어 모델이 없는 경우 서버 인식 여부를 명시합니다.
