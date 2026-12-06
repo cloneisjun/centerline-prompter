@@ -1,12 +1,12 @@
-# 네 언어 테스트 대본
+# Sample scripts in four languages
 
-각 언어로 약 30~60초 분량입니다. 실제 길이는 읽는 속도에 따라 달라집니다. 앱에서 읽을 언어를 고른 뒤 **예제 대본**을 누르면 같은 대본이 열립니다.
+Each script takes roughly 30–60 seconds, depending on your pace. Select its language in Centerline and click **Sample Script** to load the same text.
 
-천천히 읽는 문장에서는 속도를 낮추고, 잠깐 멈추는 문장 뒤에서는 2~3초 쉬어 보세요. 멈췄을 때 진행도 멈추고, 다시 읽으면 이어지는지 확인하면 됩니다. 괄호 안의 지시나 제목은 읽지 않아도 됩니다.
+Slow down where the script suggests it, and pause for two or three seconds after the sentence about taking a break. Check that tracking stops with you and resumes when you read again. Do not read headings or instructions in parentheses.
 
-## 한국어
+## Korean
 
-[앱에서 불러올 TXT](../Sources/PrompterCore/Resources/Samples/ko-KR.txt)
+[Download the script as TXT](../Sources/PrompterCore/Resources/Samples/ko-KR.txt)
 
 ```text
 안녕하세요. 만나서 반갑습니다.
@@ -21,7 +21,7 @@
 
 ## English
 
-[앱에서 불러올 TXT](../Sources/PrompterCore/Resources/Samples/en-US.txt)
+[Download the script as TXT](../Sources/PrompterCore/Resources/Samples/en-US.txt)
 
 ```text
 Hello, everyone. It is great to meet you.
@@ -34,9 +34,9 @@ I am ready now, so let us continue with the next part.
 Thank you for listening. I look forward to seeing you again.
 ```
 
-## 日本語
+## Japanese
 
-[앱에서 불러올 TXT](../Sources/PrompterCore/Resources/Samples/ja-JP.txt)
+[Download the script as TXT](../Sources/PrompterCore/Resources/Samples/ja-JP.txt)
 
 ```text
 皆さん、こんにちは。お会いできてうれしいです。
@@ -49,11 +49,11 @@ Thank you for listening. I look forward to seeing you again.
 聞いてくださって、ありがとうございました。またお会いしましょう。
 ```
 
-## 中文 · 简体
+## Chinese (Simplified)
 
-[앱에서 불러올 TXT](../Sources/PrompterCore/Resources/Samples/zh-CN.txt)
+[Download the script as TXT](../Sources/PrompterCore/Resources/Samples/zh-CN.txt)
 
-앱에는 **중국어 본문만** 넣으세요. 성조를 포함한 병음은 본문 아래에 자동으로 붙습니다. 병음 자체는 음성 추적 대본에 포함되지 않습니다.
+Paste **only the Chinese text** into the app. Tone-marked pinyin appears automatically below it and is not part of the speech-matching script.
 
 大家好，很高兴见到大家。\
 dà jiā hǎo， hěn gāo xìng jiàn dào dà jiā。

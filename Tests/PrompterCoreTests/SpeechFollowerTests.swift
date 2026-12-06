@@ -306,6 +306,6 @@ final class SpeechFollowerTests {
         expectEqual(ScriptLanguage.restoring("zh-TW"), .chinese)
         expectEqual(ScriptLanguage.restoring("zh-CN"), .chinese)
         expectEqual(ScriptLanguage.restoring("en-US"), .english)
-        expectEqual(ScriptLanguage.restoring(nil), .korean)
+        expectEqual(ScriptLanguage.restoring(nil), .english)
     }
 }

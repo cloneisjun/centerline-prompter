@@ -8,10 +8,10 @@ import OSLog
 final class SpeechService: ObservableObject {
     @Published private(set) var isListening = false
     @Published private(set) var isStarting = false
-    @Published private(set) var status = "대본을 준비해 주세요"
+    @Published private(set) var status = "Prepare your script"
     @Published private(set) var transcript = ""
     @Published private(set) var level: Double = 0
-    @Published private(set) var route = "로컬 인식 · 오프라인"
+    @Published private(set) var route = "On-device · Offline"
     @Published private(set) var actionRequired: SpeechFailure?
     var onTranscript: ((String) -> Void)?
     var onBoundary: (() -> Void)?
@@ -36,7 +36,7 @@ final class SpeechService: ObservableObject {
     private let logger = Logger(subsystem: "dev.hyeongjun.centerline", category: "speech")
 
     func capability(for language: ScriptLanguage) -> String {
-        "\(language.title) · Apple 로컬 모델 · 서버 연결 없이 연속 인식"
+        "\(language.title) · Apple on-device model · Continuous offline recognition"
     }
 
     func start(language: ScriptLanguage, context: [String]) async {
@@ -45,12 +45,12 @@ final class SpeechService: ObservableObject {
         let token = generation
         self.language = language; self.context = context
         isStarting = true; fileMode = false; failures = 0
-        status = "마이크 권한 확인 중…"
+        status = "Checking microphone permission…"
         let microphone = await AVCaptureDevice.requestAccess(for: .audio)
         guard token == generation else { return }
         guard microphone else {
             isStarting = false
-            status = "마이크 권한이 필요합니다. 시스템 설정 → 개인정보 보호 및 보안 → 마이크에서 허용하세요."
+            status = "Microphone permission is required. Enable it in System Settings → Privacy & Security → Microphone."
             return
         }
         do {
@@ -59,7 +59,7 @@ final class SpeechService: ObservableObject {
             isListening = true
             try connectMicrophone()
             isStarting = false
-            status = "듣고 있어요 · 로컬에서 연속 인식 중"
+            status = "Listening · Continuous on-device recognition"
             let observer = NotificationCenter.default.addObserver(forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main) { [weak self] _ in
                 Task { @MainActor in
                     guard let self, self.isListening, self.generation == token else { return }
@@ -70,7 +70,7 @@ final class SpeechService: ObservableObject {
             startMonitor()
         } catch {
             guard token == generation else { return }
-            stop(message: "로컬 음성 인식을 준비하지 못했습니다: \(error.localizedDescription)")
+            stop(message: "Could not prepare on-device speech recognition: \(error.localizedDescription)")
         }
     }
 
@@ -91,7 +91,7 @@ final class SpeechService: ObservableObject {
                     self.voicedDuration = 0
                     self.failures = 0
                     self.transcript = text
-                    self.status = "듣고 있어요 · 로컬에서 연속 인식 중"
+                    self.status = "Listening · Continuous on-device recognition"
                     self.onTranscript?(text)
                 }
             }, failure: { [weak self] error in
@@ -115,7 +115,7 @@ final class SpeechService: ObservableObject {
         let input = engine.inputNode
         let format = input.outputFormat(forBus: 0)
         guard format.sampleRate > 0, format.channelCount > 0 else {
-            throw NSError(domain: "CenterlineMicrophone", code: 1, userInfo: [NSLocalizedDescriptionKey: "마이크 입력 장치를 확인해 주세요."])
+            throw NSError(domain: "CenterlineMicrophone", code: 1, userInfo: [NSLocalizedDescriptionKey: "Please check your microphone input device."])
         }
         let relay = self.relay
         let token = generation
@@ -158,8 +158,8 @@ final class SpeechService: ObservableObject {
 
     private func reconnectMicrophone() {
         guard isListening, !fileMode else { return }
-        do { try connectMicrophone(); status = "마이크 연결을 복구했어요 · 계속 읽으세요" }
-        catch { status = "마이크 연결 복구 중… 입력 장치를 확인해 주세요." }
+        do { try connectMicrophone(); status = "Microphone reconnected · Keep reading" }
+        catch { status = "Reconnecting the microphone… Please check your input device." }
     }
 
     private func recoverRecognition() {
@@ -170,7 +170,7 @@ final class SpeechService: ObservableObject {
         failures += 1
         let delay = min(2, 0.2 * Double(failures))
         let token = generation
-        status = "로컬 인식을 복구하고 있어요 · 읽는 위치는 유지됩니다"
+        status = "Recovering on-device recognition · Your reading position is saved"
         retryTask = Task { [weak self] in
             try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
             guard !Task.isCancelled, let self, self.generation == token, self.isListening else { return }
@@ -178,7 +178,7 @@ final class SpeechService: ObservableObject {
                 try await self.prepareRecognition(token: token)
                 guard self.generation == token else { return }
                 self.retryTask = nil
-                self.status = "로컬 인식을 복구했어요 · 계속 읽으세요"
+                self.status = "On-device recognition restored · Keep reading"
             } catch {
                 guard self.generation == token else { return }
                 self.retryTask = nil
@@ -225,7 +225,7 @@ final class SpeechService: ObservableObject {
         if isListening { relay.clear(); relay.hold(); recoverRecognition() } else { onBoundary?() }
     }
 
-    func stop(message: String = "일시정지 · 여기서 다시 시작할 수 있어요") {
+    func stop(message: String = "Paused · Resume from here") {
         generation = UUID(); recognitionID = UUID()
         retryTask?.cancel(); retryTask = nil
         fileTask?.cancel(); fileTask = nil

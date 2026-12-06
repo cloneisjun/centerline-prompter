@@ -23,15 +23,15 @@ final class LocalSpeechSession: @unchecked Sendable {
                         failure: @escaping @Sendable (Error) -> Void) async throws -> LocalSpeechSession {
         guard SpeechTranscriber.isAvailable,
               let locale = await SpeechTranscriber.supportedLocale(equivalentTo: Locale(identifier: language.rawValue)) else {
-            throw NSError(domain: "CenterlineLocalSpeech", code: 1, userInfo: [NSLocalizedDescriptionKey: "이 Mac에서 해당 언어의 로컬 음성 모델을 사용할 수 없습니다."])
+            throw NSError(domain: "CenterlineLocalSpeech", code: 1, userInfo: [NSLocalizedDescriptionKey: "An on-device speech model for this language is not available on this Mac."])
         }
         let transcriber = SpeechTranscriber(locale: locale, transcriptionOptions: [],
                                              reportingOptions: [.volatileResults, .fastResults], attributeOptions: [])
         if let installation = try await AssetInventory.assetInstallationRequest(supporting: [transcriber]) {
-            status("\(language.title) 로컬 음성 모델 다운로드 중…")
+            status("\(language.title) on-device speech model is downloading…")
             let progressTask = Task {
                 while !Task.isCancelled {
-                    status("\(language.title) 로컬 모델 준비 중 · \(Int(installation.progress.fractionCompleted * 100))%")
+                    status("\(language.title) model setup · \(Int(installation.progress.fractionCompleted * 100))%")
                     try? await Task.sleep(nanoseconds: 500_000_000)
                 }
             }
@@ -39,9 +39,9 @@ final class LocalSpeechSession: @unchecked Sendable {
             try await installation.downloadAndInstall()
         }
         try Task.checkCancellation()
-        status("로컬 음성 모델을 준비하고 있어요…")
+        status("Preparing the on-device speech model…")
         guard let format = await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: [transcriber]) else {
-            throw NSError(domain: "CenterlineLocalSpeech", code: 2, userInfo: [NSLocalizedDescriptionKey: "음성 입력 형식을 준비하지 못했습니다."])
+            throw NSError(domain: "CenterlineLocalSpeech", code: 2, userInfo: [NSLocalizedDescriptionKey: "Could not prepare the audio input format."])
         }
         let analyzer = SpeechAnalyzer(modules: [transcriber], options: .init(priority: .userInitiated, modelRetention: .processLifetime))
         let hints = AnalysisContext()

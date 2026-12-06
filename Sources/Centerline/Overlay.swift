@@ -24,7 +24,7 @@ final class OverlayController {
         self.model = model
         panel = PromptPanel(contentRect: NSRect(x: 0, y: 0, width: 680, height: 290),
                             styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
-        panel.title = "Centerline 프롬프터"
+        panel.title = "Centerline Prompter"
         panel.isOpaque = false
         panel.backgroundColor = .clear
         panel.hasShadow = false
@@ -37,7 +37,7 @@ final class OverlayController {
         // Keep only the button interactive when the script window passes clicks through.
         controls = PromptPanel(contentRect: NSRect(x: 0, y: 0, width: 144, height: 32),
                                styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
-        controls.title = "Centerline 프롬프터 음성 제어"
+        controls.title = "Centerline Prompter Speech Controls"
         controls.isOpaque = false
         controls.backgroundColor = .clear
         controls.hasShadow = false
@@ -74,7 +74,7 @@ final class OverlayController {
             : min(540, model.fontSize * 6 + (model.showNext ? 170 : 65))
         let size = NSSize(width: max(300, width), height: min(height, available.height - 32))
         model.reflow(width: size.width)
-        let placement = !model.followPhotoBooth ? "직접 배치" : target != nil ? "Photo Booth 중앙" : "화면 중앙 · Photo Booth를 열면 따라갑니다"
+        let placement = !model.followPhotoBooth ? "Manual Placement" : target != nil ? "Photo Booth Center" : "Screen Center · Open Photo Booth to Follow"
         if model.placement != placement { model.placement = placement }
         let shouldMove = forceCenter || model.followPhotoBooth || size != lastSize
         guard shouldMove else { return }
@@ -119,7 +119,7 @@ private struct OverlayTransport: View {
     @ObservedObject var model: PrompterModel
 
     private var title: String {
-        model.speech.isStarting ? "준비 취소" : model.speech.isListening ? "일시정지" : model.isFinished ? "다시 시작" : "말하며 시작"
+        model.speech.isStarting ? "Cancel Setup" : model.speech.isListening ? "Pause" : model.isFinished ? "Restart" : "Start Reading"
     }
 
     var body: some View {
@@ -139,8 +139,8 @@ private struct OverlayTransport: View {
         .buttonStyle(.plain)
         .disabled(model.document.cues.isEmpty)
         .opacity(model.document.cues.isEmpty ? 0.45 : 1)
-        .accessibilityLabel("프롬프터 \(title)")
-        .help("음성 따라가기 시작 / 일시정지 · ⌃⌥ Space")
+        .accessibilityLabel("Prompter \(title)")
+        .help("Start / Pause Speech Tracking · ⌃⌥ Space")
     }
 }
 
@@ -155,7 +155,7 @@ struct OverlayView: View {
                                    fontSize: model.fontSize, showPinyin: model.displaysPinyin,
                                    showNext: model.showNext)
                 } else {
-                    Text("대본을 붙여 넣어 주세요").foregroundStyle(.white).font(.title2)
+                    Text("Paste your script to begin").foregroundStyle(.white).font(.title2)
                 }
                 VStack {
                     HStack(spacing: 7) {

@@ -1,14 +1,14 @@
 import Foundation
 
 public enum ScriptLanguage: String, CaseIterable, Codable, Identifiable {
-    case korean = "ko-KR", english = "en-US", japanese = "ja-JP", chinese = "zh-CN"
+    case english = "en-US", korean = "ko-KR", japanese = "ja-JP", chinese = "zh-CN"
     public var id: String { rawValue }
     public var title: String {
         switch self {
-        case .korean: return "한국어"
-        case .japanese: return "日本語"
+        case .korean: return "Korean"
+        case .japanese: return "Japanese"
         case .english: return "English"
-        case .chinese: return "中文 · 简体"
+        case .chinese: return "Chinese (Simplified)"
         }
     }
     public var sample: String {
@@ -18,7 +18,7 @@ public enum ScriptLanguage: String, CaseIterable, Codable, Identifiable {
     }
     public static func restoring(_ identifier: String?) -> ScriptLanguage {
         if identifier == "zh-TW" { return .chinese }
-        return identifier.flatMap(Self.init(rawValue:)) ?? .korean
+        return identifier.flatMap(Self.init(rawValue:)) ?? .english
     }
 }
 

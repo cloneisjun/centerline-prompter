@@ -17,7 +17,7 @@ public enum SpeechFailure: Equatable {
     }
 
     public var message: String {
-        "macOS 받아쓰기가 꺼져 있습니다. 시스템 설정 → 키보드 → 받아쓰기를 켠 뒤 다시 시작하세요."
+        "macOS Dictation is turned off. Enable it in System Settings → Keyboard → Dictation, then try again."
     }
 
     public var settingsURL: URL {

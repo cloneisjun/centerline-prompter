@@ -1,107 +1,112 @@
 # Centerline
 
-Photo Booth 위에 대본을 띄우고, 실제로 읽은 위치를 따라가는 개인용 macOS 프롬프터입니다.
+A native macOS teleprompter that floats over Photo Booth and follows what you actually say. Keep your eyes near the camera and read at your own pace.
 
-## 사용하기
+Centerline uses Apple’s on-device speech models for **English, Korean, Japanese, and Simplified Chinese**. It requires **macOS 26 or later**. The interface and first-launch language are English; you can select any supported script language.
 
-1. `Centerline.app`을 열고 대본을 붙여 넣습니다.
-2. **읽을 언어**를 선택합니다. 한국어, 영어, 일본어, 중국어 간체를 지원합니다.
-3. **Photo Booth 열기**를 누릅니다. 흰색 대본이 Photo Booth 창 중앙에 표시됩니다.
-4. **말하며 시작**을 누르고 macOS의 마이크 권한을 허용합니다. 처음 선택한 언어의 로컬 모델이 없으면 자동으로 다운로드합니다.
-5. Photo Booth에서 동영상 모드를 선택하고 녹화를 시작합니다.
+## Build and run
 
-읽은 글씨는 흐려지고, 구간을 끝까지 읽으면 다음 구간이 중앙에 나타납니다. 침묵만으로는 진행하지 않습니다. 대본 언어는 세션마다 하나를 선택하며, 네 언어를 동시에 자동 감지하거나 번역하지 않습니다.
-
-### 테스트 대본과 중국어 병음
-
-네 언어로 약 30~60초 분량의 [예제 대본](docs/sample-scripts.md)을 포함합니다. 언어를 선택하고 **예제 대본**을 누르면 불러올 수 있습니다. 속도를 늦추거나 중간에 쉬는 문장을 이용해 음성 추적을 시험하세요.
-
-중국어는 **간체 + 한어병음**으로 표시합니다. 성조가 있는 병음이 현재 본문 바로 아래에 기본으로 나타나고, **다음 문장 미리보기**에도 함께 표시됩니다. **구간별 보기**에서도 확인할 수 있습니다. 화면 설정의 **본문 아래 한어병음 표시**로 현재·다음 문장의 병음을 함께 끌 수 있습니다. 대본에는 중국어 본문만 넣으면 됩니다.
-
-병음은 앱에 포함된 사전을 이용해 오프라인으로 생성하며 음성 추적 대상에는 포함하지 않습니다. 번체를 붙여 넣어도 중국어 프롬프터에서는 간체로 표시합니다. 고유명사와 드문 다의어의 발음은 별도로 확인하세요.
-
-Photo Booth는 카메라 영상을 녹화하므로 별도 창인 프롬프터 글씨는 카메라 영상에 합성되지 않습니다. 화면 녹화를 함께 하면 프롬프터가 포함될 수 있습니다. 화면 공유에서 숨기는 기능은 제공하지 않습니다.
-
-### 화면 조절
-
-- 글씨 크기, 반투명 검정 배경의 농도, 영역 너비, 세로 위치를 조절할 수 있습니다.
-- **Photo Booth 중앙 따라가기**는 보이는 Photo Booth 창의 중심을 추적합니다. 미리보기 영역만을 탐지하는 기능은 아닙니다. 영상 중심과 차이가 있으면 세로 위치를 조절하세요.
-- **클릭 통과**를 켜면 대본 위를 눌러도 아래의 Photo Booth가 클릭됩니다.
-- 검은 프롬프터 왼쪽 위의 **말하며 시작 / 일시정지** 버튼으로 바로 음성 추적을 조작할 수 있습니다. 클릭 통과가 켜져 있어도 이 버튼은 눌립니다.
-- 다음 문장도 본문과 같은 크기의 흰 글씨로 표시합니다. 현재 구간을 절반 읽은 뒤부터 읽은 분량에 맞춰 위로 이동하며, 구간이 끝날 때 다음 문장이 중앙에 도착합니다. 읽은 부분만 흐려집니다. **다음 문장 미리 보기**를 끄면 현재 문장을 중앙에 고정합니다.
-- 대본의 줄바꿈과 문장 간격은 읽기 중 고정됩니다. 인식 결과가 빠르게 갱신돼도 전체 대본이 한 방향으로 이어서 이동하며, 구간 전환 때문에 문장이 삭제되거나 흐려지는 효과는 없습니다.
-- 직접 배치하려면 중앙 따라가기와 클릭 통과를 모두 끄고 프롬프터 영역을 드래그합니다.
-- 글씨 크기와 창 너비에 맞춰 읽을 구간이 다시 나뉩니다. 단어·어절·일본어 조사 경계를 우선하며, 문장 끝 몇 글자만 별도 줄에 남지 않도록 줄 길이를 균형 있게 배치합니다. 중국어 병음은 각 본문 줄 바로 아래에 맞춥니다.
-- 앱 창을 닫아도 메뉴 막대 아이콘과 전역 단축키로 조작할 수 있습니다. 마이크를 끄려면 일시정지하거나 앱을 종료하세요.
-
-### 단축키
-
-| 동작 | 단축키 |
-| --- | --- |
-| 음성 추적 시작 / 일시정지 | Control + Option + Space |
-| 이전 / 다음 구간 | Control + Option + ← / → |
-| 프롬프터 표시 / 숨기기 | Control + Option + O |
-| 클릭 통과 전환 | Control + Option + L |
-
-**구간별 보기**에서 문장을 클릭하면 그 위치부터 읽을 수 있습니다. 대본을 수정하거나 언어를 바꾸면 음성 추적은 멈춥니다. 인식이 틀리거나 대본과 다른 말을 오래 했다면 수동 이동으로 위치를 잡고 다시 읽으세요.
-
-## 음성 인식과 저장
-
-Apple의 `SpeechAnalyzer`와 `SpeechTranscriber`를 사용합니다. 한국어·영어·일본어·중국어 모두 로컬 모델로 처리하며, 서버 인식으로 전환하지 않습니다. 별도 API 키나 유료 서비스 계정이 필요하지 않습니다. 처음 언어 모델을 다운로드할 때만 인터넷이 필요합니다.
-
-2026-12-01 개발 Mac에서 네 언어 모델의 설치와 실제 파일 인식을 확인했습니다. `Centerline --diagnose`로 현재 설치 상태를 다시 확인할 수 있습니다. 음성과 대본의 인식 힌트는 서버로 전송하지 않습니다.
-
-- 오디오 파일을 저장하지 않습니다. 인식 결과는 앱이 실행되는 동안 메모리에 유지됩니다.
-- 대본은 `~/Library/Application Support/Centerline/draft.txt`에 자동 저장됩니다.
-- 설정은 `dev.hyeongjun.centerline`의 macOS 사용자 기본 설정에 저장됩니다.
-- 개인 대본·인식 결과는 Git 저장소에 포함하지 않습니다.
-- 인식 세션을 정기적으로 끊지 않고 계속 처리합니다. 마이크 입력이 3초 이상 없거나, 음성이 들어오는데도 인식 결과가 10초 이상 없으면 연결을 자동 복구합니다. 복구 중 새 음성은 최대 4초까지 메모리에 보관합니다.
-- 앞부분을 잘못 인식하거나 일부를 건너뛰어도 최근 발화를 가까운 구간과 다시 맞춰 읽는 위치를 찾습니다. 이미 읽은 반복 문장을 다시 듣고 뒤의 같은 문장으로 잘못 이동하지 않도록 제한합니다.
-- 잠정 인식 결과의 끝부분이 틀려도, 앞에서 충분히 일치한 부분은 바로 반영합니다. 말하지 않은 문장 끝을 추정해 넘기지는 않습니다.
-- 숫자와 숫자 발음, 이름, 일본어 한자와 가나 표기 차이, 심한 의역은 아직 완전히 처리하지 못합니다. 문서의 실제 읽을 발음에 맞게 대본을 쓰면 좋습니다.
-
-## 개발
-
-macOS 26 이상과 SpeechAnalyzer를 포함한 Swift SDK이 필요합니다. 별도 npm 설치 없이 빌드할 수 있습니다. 병음 변환용 `pinyin-pro` 3.29.5 (MIT)를 앱 리소스로 포함하고 macOS의 JavaScriptCore에서 실행합니다. [외부 코드 고지](THIRD_PARTY_NOTICES.md)를 참고하세요. 이 저장소는 개인용 비공개 저장소이며 앱 배포·공증 설정은 포함하지 않습니다.
+Install Apple’s Command Line Tools with a Swift SDK that includes `SpeechAnalyzer`, then run:
 
 ```sh
-# Xcode 전체 설치 없이 Command Line Tools만으로 실행 가능한 핵심 테스트
-swift run PrompterCoreChecks
-
-# 네 언어·여러 크기의 실제 AppKit 글자 배치와 프레임 이동 검사
-bash scripts/check-reading-surface.sh
-
-# 재연결 중 음성 보관, 순서, 일시정지 시 폐기 검사
-bash scripts/check-speech-audio.sh
-
-# 설치된 앱에 시험 음성을 파일로 직접 입력, 스피커·마이크 사용 없음
-python3 scripts/check-speech-recognition.py
-# 4초 지점에서 한 번 인식 복구를 강제하는 검사
-python3 scripts/check-speech-recognition.py --language ja-JP --rotation 4
-
-# 독립 실행형 로컬 인식 검사 도구 (파일을 실시간 속도로 입력)
-bash scripts/build-local-speech-checks.sh
-.build/local-speech-checks/LocalSpeechChecks ja-JP /tmp/voice.aiff /tmp/script.txt
-
-# 로컬 서명한 앱 번들 빌드
+git clone https://github.com/cloneisjun/centerline-prompter.git
+cd centerline-prompter
 ./scripts/build-app.sh
 open build/Centerline.app
-
-# 음성 인식 기능 조회, 마이크를 켜지 않음
-build/Centerline.app/Contents/MacOS/Centerline --diagnose
 ```
 
-`build/Centerline.app`은 로컬 ad-hoc 서명으로 생성됩니다. 다른 Mac에 배포하기 위한 Developer ID 서명·공증은 하지 않습니다. 다시 빌드하면 macOS 권한을 다시 허용해야 할 수 있습니다.
+The build script creates a locally ad-hoc-signed application. It does not create a Developer ID-signed or notarized distribution. Rebuilding the app can require granting macOS permissions again. No npm install, API key, or paid speech service is needed.
 
-### 구조
+## Record a video
 
-- `Sources/PrompterCore`: 언어 설정, 유니코드 정규화, 구간 분할, 누적 발화와 대본의 순방향 정렬.
-- `Sources/Centerline`: SwiftUI 편집창, AppKit 투명 패널, Apple Speech 오디오 수집, 전역 단축키.
-- `Tests/PrompterCoreTests`: 네 언어, 반복 발화, 부분 인식 수정, 세션 갱신 등 프레임워크 독립 실행형 회귀 검사.
-- `scripts`: 앱 번들·아이콘 생성 및 로컬 서명.
+1. Open **Centerline** and paste your script, or choose **Sample Script**.
+2. Select the script’s **Language**. One language is used per session; Centerline does not automatically detect or translate mixed-language speech.
+3. Click **Open Photo Booth** to show the prompter over the Photo Booth window.
+4. Click **Start Reading** and allow microphone access. The first use of a language may download its on-device speech model.
+5. Switch Photo Booth to video mode and start recording there.
 
-핵심 자동 검사는 텍스트 매칭과 음성 전달 로직을 검증합니다. 파일 입력 검사는 실제 Apple 로컬 인식기에 합성 음성을 말하는 속도로 전달합니다. 실제 사람의 발음과 주변 소음, 마이크 장치 변경, Photo Booth와 마이크 동시 사용, 실제 녹화 결과 및 전체 화면/다중 모니터 동작은 별도 실사용 확인이 필요합니다. 자세한 현재 검증 범위는 [검증 기록](docs/validation.md)을 참고하세요.
+Spoken text fades as Centerline matches your speech to the script. The next sentence moves into place as you finish the current cue. Silence alone does not advance the script.
 
-## 참고 자료
+Photo Booth records the camera image, so the separate prompter window is not composited into its video. A screen recording can include the prompter; Centerline does not hide itself from screen sharing.
 
-[오픈소스 조사와 구현 선택](docs/references.md)에 참고한 프로젝트와 Apple 문서를 정리했습니다. 프롬프터 본체는 독립 구현이며 병음 변환에는 라이선스를 포함한 `pinyin-pro`를 사용합니다.
+### Adjust the overlay
+
+- Change **Font Size**, **Background Opacity**, **Overlay Width**, and **Vertical Offset**.
+- **Follow Photo Booth** tracks the center of the visible Photo Booth window, not the exact camera preview area. Adjust the vertical offset if needed.
+- **Click-through** lets clicks pass to Photo Booth. The overlay’s **Start Reading / Pause** button remains clickable.
+- **Preview Next Sentence** keeps upcoming text visible. Scrolling begins after the midpoint of the current cue; turning this option off keeps the current cue centered.
+- Line wrapping stays fixed while reading. A single forward-moving scroll position carries the script through cue boundaries without removing or fading unread sentences.
+- To position the overlay manually, turn off **Follow Photo Booth** and **Click-through**, then drag the text area.
+- Resizing or changing the font reflows cues while preserving the reading position. Word and phrase boundaries are preferred, and line lengths are balanced.
+- Closing the editor leaves the menu bar controls and global shortcuts available. Pause or quit to turn off the microphone.
+
+### Keyboard shortcuts
+
+| Action | Shortcut |
+| --- | --- |
+| Start / pause speech tracking | Control + Option + Space |
+| Previous / next cue | Control + Option + ← / → |
+| Show / hide prompter | Control + Option + O |
+| Toggle click-through | Control + Option + L |
+| Open script editor | Command + 1, while Centerline is active |
+
+In **Cue View**, click a sentence to start reading there. Editing the script or changing its language pauses recognition and resets the reading position. Use manual cue navigation if recognition loses your place.
+
+### Sample scripts and Chinese pinyin
+
+[Sample scripts](docs/sample-scripts.md) provide roughly 30–60 seconds of reading in each supported language. Try varying your pace and pausing mid-script to check tracking.
+
+Chinese text is displayed in Simplified Chinese with tone-marked pinyin beneath each line. Pinyin also appears in the next-sentence preview and Cue View. Turn it off with **Show Pinyin Below Text**.
+
+Paste only the Chinese script. Pinyin is generated offline from the bundled dictionary and is not part of speech matching. Traditional Chinese is displayed as Simplified Chinese. Check proper names and uncommon polyphonic words separately.
+
+## Speech processing and storage
+
+Centerline uses Apple’s `SpeechAnalyzer` and `SpeechTranscriber`. All four supported languages run on-device, with no server recognition fallback. Internet is needed for the initial language-model download; speech and script hints stay on-device during reading.
+
+- Audio files are not saved. Recognition results remain in memory while the app is running.
+- Your draft is saved automatically to `~/Library/Application Support/Centerline/draft.txt`.
+- Preferences are stored in the `dev.hyeongjun.centerline` macOS defaults domain.
+- Personal drafts and recognition logs are not part of this repository.
+- Recognition runs continuously. The app reconnects if microphone input stops for more than three seconds, or audio arrives without recognition results for more than ten seconds. Up to four seconds of incoming audio are buffered during recovery.
+- Recent speech is realigned to nearby cues after omissions or recognition errors. Repeated sentences are constrained to reduce accidental forward jumps.
+- A sufficiently strong spoken prefix can advance even when the tentative ending is wrong. Unspoken sentence endings are not inferred.
+
+Numbers and their spoken forms, names, Japanese kanji/kana differences, and substantial paraphrases can still cause mismatches. Write the script close to the words you intend to say.
+
+If macOS reports that Dictation is disabled, use **Open Dictation Settings** to enable it and retry. For microphone permission errors, check **System Settings → Privacy & Security → Microphone**.
+
+## Development and checks
+
+```sh
+# Core matching, multilingual resources, and scroll-motion regression checks
+swift run PrompterCoreChecks
+
+# AppKit layout and scrolling checks across languages and sizes
+bash scripts/check-reading-surface.sh
+
+# Audio ordering, buffering, and disposal during recovery
+bash scripts/check-speech-audio.sh
+
+# Inspect bundled resources and installed language models without a microphone
+build/Centerline.app/Contents/MacOS/Centerline --diagnose
+
+# Feed synthetic audio directly into the installed app, without speaker/mic use
+python3 scripts/check-speech-recognition.py
+python3 scripts/check-speech-recognition.py --language ja-JP --rotation 4
+
+# Standalone local recognition checker, with audio supplied at real-time speed
+bash scripts/build-local-speech-checks.sh
+.build/local-speech-checks/LocalSpeechChecks ja-JP /tmp/voice.aiff /tmp/script.txt
+```
+
+The file-recognition script targets the installed app at `~/Applications/Centerline.app` by default; use `--app` to test another build. See [validation notes](docs/validation.md) for what has been checked and what still needs real-world testing.
+
+### Project structure
+
+- `Sources/PrompterCore`: language settings, text normalization, cue segmentation, and speech-to-script alignment.
+- `Sources/Centerline`: SwiftUI editor, AppKit overlay, Apple Speech audio pipeline, and global shortcuts.
+- `Tests`: core regression checks, AppKit layout checks, and audio/recognition checks.
+- `scripts`: app bundle creation, icon generation, local signing, and validation helpers.
+
+The bundled `pinyin-pro` 3.29.5 library runs in macOS JavaScriptCore. Its MIT license is included; see [third-party notices](THIRD_PARTY_NOTICES.md). Centerline’s prompter implementation is independent. [Design references](docs/references.md) document the projects and Apple APIs consulted.

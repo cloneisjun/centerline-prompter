@@ -13,30 +13,30 @@ struct EditorView: View {
             HStack(alignment: .center) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Centerline").font(.system(size: 32, weight: .regular, design: .serif))
-                    Text("시선은 카메라에, 속도는 나에게.").font(.system(size: 12)).foregroundStyle(.secondary)
+                    Text("Eyes on the camera. Read at your own pace.").font(.system(size: 12)).foregroundStyle(.secondary)
                 }
                 Spacer()
-                Button { model.openPhotoBooth() } label: { Label("Photo Booth 열기", systemImage: "camera") }
+                Button { model.openPhotoBooth() } label: { Label("Open Photo Booth", systemImage: "camera") }
                     .controlSize(.large)
                 Button { model.setOverlay(!model.overlayVisible) } label: {
-                    Label(model.overlayVisible ? "프롬프터 숨기기" : "프롬프터 띄우기", systemImage: "rectangle.on.rectangle")
+                    Label(model.overlayVisible ? "Hide Prompter" : "Show Prompter", systemImage: "rectangle.on.rectangle")
                 }.controlSize(.large)
             }.padding(.horizontal, 28).padding(.vertical, 23)
             Divider()
             HStack(spacing: 0) {
                 VStack(alignment: .leading, spacing: 14) {
                     HStack {
-                        Text("SCRIPT / 대본").font(.system(size: 11, weight: .semibold, design: .monospaced)).tracking(1.5)
+                        Text("SCRIPT").font(.system(size: 11, weight: .semibold, design: .monospaced)).tracking(1.5)
                         Spacer()
-                        Button("불러오기", action: model.importScript).buttonStyle(.plain).foregroundStyle(.secondary)
-                        Button("저장", action: model.exportScript).buttonStyle(.plain).foregroundStyle(.secondary)
+                        Button("Import", action: model.importScript).buttonStyle(.plain).foregroundStyle(.secondary)
+                        Button("Save", action: model.exportScript).buttonStyle(.plain).foregroundStyle(.secondary)
                     }
                     HStack(spacing: 12) {
-                        Picker("읽을 언어", selection: $model.language) {
+                        Picker("Language", selection: $model.language) {
                             ForEach(ScriptLanguage.allCases) { language in Text(language.title).tag(language) }
                         }.frame(maxWidth: 260)
                         Spacer()
-                        Button("예제 대본") { model.confirmSample = true }.font(.system(size: 12))
+                        Button("Sample Script") { model.confirmSample = true }.font(.system(size: 12))
                     }
                     if model.previewCues {
                         ScrollViewReader { proxy in
@@ -66,62 +66,62 @@ struct EditorView: View {
                             .scrollContentBackground(.hidden).padding(14)
                             .background(.white.opacity(0.78), in: RoundedRectangle(cornerRadius: 12))
                             .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(ink.opacity(0.08)))
-                            .accessibilityLabel("프롬프터 대본")
+                            .accessibilityLabel("Prompter script")
                     }
                     HStack {
-                        Text("\(model.document.cues.count)개 구간 · 이 Mac에 자동 저장").font(.system(size: 11)).foregroundStyle(.secondary)
+                        Text("\(model.document.cues.count) cues · Saved on this Mac").font(.system(size: 11)).foregroundStyle(.secondary)
                         Spacer()
-                        Toggle("구간별 보기", isOn: $model.previewCues).toggleStyle(.checkbox).font(.system(size: 12))
+                        Toggle("Cue View", isOn: $model.previewCues).toggleStyle(.checkbox).font(.system(size: 12))
                     }
                     transport
                 }.padding(26).frame(minWidth: 460, maxWidth: .infinity)
                 Divider()
                 ScrollView {
                     VStack(alignment: .leading, spacing: 23) {
-                        sectionLabel("OVERLAY / 화면")
+                        sectionLabel("OVERLAY")
                         VStack(alignment: .leading, spacing: 15) {
-                            slider("글씨 크기", value: $model.fontSize, range: 24...64, suffix: "pt")
-                            slider("배경 농도", value: $model.shade, range: 0...0.75, percent: true)
-                            slider("글 영역 너비", value: $model.overlayWidth, range: 360...1000, suffix: "px")
-                            slider("중앙에서 위아래", value: $model.verticalOffset, range: -300...300, suffix: "px")
+                            slider("Font Size", value: $model.fontSize, range: 24...64, suffix: "pt")
+                            slider("Background Opacity", value: $model.shade, range: 0...0.75, percent: true)
+                            slider("Overlay Width", value: $model.overlayWidth, range: 360...1000, suffix: "px")
+                            slider("Vertical Offset", value: $model.verticalOffset, range: -300...300, suffix: "px")
                         }
                         VStack(alignment: .leading, spacing: 11) {
-                            Toggle("다음 문장 미리 보기", isOn: $model.showNext)
+                            Toggle("Preview Next Sentence", isOn: $model.showNext)
                             if model.language == .chinese {
-                                Toggle("본문 아래 한어병음 표시", isOn: $model.showPinyin)
-                                Text("성조를 포함해 자동으로 표시합니다. ‘구간별 보기’에서도 확인할 수 있어요.")
+                                Toggle("Show Pinyin Below Text", isOn: $model.showPinyin)
+                                Text("Pinyin with tone marks appears automatically, including in Cue View.")
                                     .font(.system(size: 11)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                             }
-                            Toggle("Photo Booth 중앙 따라가기", isOn: $model.followPhotoBooth)
-                            Toggle("클릭 통과", isOn: $model.clickThrough)
+                            Toggle("Follow Photo Booth", isOn: $model.followPhotoBooth)
+                            Toggle("Click-through", isOn: $model.clickThrough)
                             Text(model.placement).font(.system(size: 11)).foregroundStyle(.secondary)
-                            Text("위치를 직접 옮기려면 중앙 따라가기와 클릭 통과를 끄고 글 영역을 드래그하세요.")
+                            Text("To reposition the overlay, turn off Follow Photo Booth and Click-through, then drag the text area.")
                                 .font(.system(size: 11)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-                            Button("중앙으로 재정렬") { model.verticalOffset = 0; model.overlay?.center() }
+                            Button("Recenter") { model.verticalOffset = 0; model.overlay?.center() }
                         }.font(.system(size: 12)).toggleStyle(.checkbox)
                         Divider()
-                        sectionLabel("VOICE / 음성 따라가기")
+                        sectionLabel("SPEECH TRACKING")
                         VStack(alignment: .leading, spacing: 10) {
                             Text(model.speech.capability(for: model.language)).font(.system(size: 12, weight: .medium)).fixedSize(horizontal: false, vertical: true)
-                            Text("네 언어 모두 기기 안에서 처리합니다. 처음 모델을 준비할 때만 인터넷이 필요하며, 읽는 동안 음성이나 대본을 서버로 전송하지 않습니다.")
+                            Text("All four languages run on your Mac. Internet is only needed to download language models. Your speech and script stay on-device while reading.")
                                 .font(.system(size: 11)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                             HStack(spacing: 3) {
                                 ForEach(0..<22) { index in
                                     RoundedRectangle(cornerRadius: 2).fill(Double(index) / 22 < model.speech.level ? accent : ink.opacity(0.09)).frame(height: 11)
                                 }
-                            }.accessibilityLabel("마이크 입력 수준")
+                            }.accessibilityLabel("Microphone input level")
                             if !model.speech.transcript.isEmpty {
-                                Text("인식: \(String(model.speech.transcript.suffix(120)))")
+                                Text("Heard: \(String(model.speech.transcript.suffix(120)))")
                                     .font(.system(size: 11)).foregroundStyle(.secondary).lineLimit(4)
                             }
                         }
                         Divider()
                         VStack(alignment: .leading, spacing: 7) {
-                            sectionLabel("어느 앱에서든")
-                            shortcut("시작 / 일시정지", "⌃⌥ Space")
-                            shortcut("이전 / 다음 구간", "⌃⌥ ← / →")
-                            shortcut("프롬프터 표시", "⌃⌥ O")
-                            shortcut("클릭 통과 전환", "⌃⌥ L")
+                            sectionLabel("GLOBAL SHORTCUTS")
+                            shortcut("Start / Pause", "⌃⌥ Space")
+                            shortcut("Previous / Next Cue", "⌃⌥ ← / →")
+                            shortcut("Show / Hide Prompter", "⌃⌥ O")
+                            shortcut("Toggle Click-through", "⌃⌥ L")
                         }
                     }.padding(24)
                 }.frame(width: 300)
@@ -131,36 +131,36 @@ struct EditorView: View {
                 Circle().fill(model.speech.isListening ? accent : ink.opacity(0.3)).frame(width: 6, height: 6)
                 Text(model.speech.status).font(.system(size: 12)).lineLimit(2)
                 if let action = model.speech.actionRequired {
-                    Button("받아쓰기 설정 열기") { NSWorkspace.shared.open(action.settingsURL) }
+                    Button("Open Dictation Settings") { NSWorkspace.shared.open(action.settingsURL) }
                         .font(.system(size: 12))
                 }
                 Spacer()
-                Text(model.speech.isListening ? model.speech.route : "Photo Booth에서 녹화를 시작하세요")
+                Text(model.speech.isListening ? model.speech.route : "Start recording in Photo Booth")
                     .font(.system(size: 11)).foregroundStyle(.secondary)
             }.padding(.horizontal, 28).padding(.vertical, 13)
         }
         .foregroundStyle(ink).background(paper).tint(accent)
         .frame(minWidth: 920, minHeight: 670)
         .preferredColorScheme(.light)
-        .alert("예제 대본으로 바꿀까요?", isPresented: $model.confirmSample) {
-            Button("취소", role: .cancel) {}
-            Button("바꾸기") { model.script = model.language.sample }
-        } message: { Text("현재 대본을 선택한 언어의 예제로 교체합니다. 필요한 대본은 먼저 저장해 주세요.") }
-        .alert("확인이 필요합니다", isPresented: Binding(get: { model.fileError != nil }, set: { if !$0 { model.fileError = nil } })) {
-            Button("확인") { model.fileError = nil }
+        .alert("Replace with the sample script?", isPresented: $model.confirmSample) {
+            Button("Cancel", role: .cancel) {}
+            Button("Replace") { model.script = model.language.sample }
+        } message: { Text("This replaces your current script with the sample for the selected language. Save your script first if you want to keep it.") }
+        .alert("Please Check", isPresented: Binding(get: { model.fileError != nil }, set: { if !$0 { model.fileError = nil } })) {
+            Button("OK") { model.fileError = nil }
         } message: { Text(model.fileError ?? "") }
     }
 
     private var transport: some View {
         HStack(spacing: 10) {
-            Button { model.seek(index: 0) } label: { Image(systemName: "backward.end") }.help("처음으로")
-            Button(action: model.previous) { Image(systemName: "chevron.left") }.help("이전 구간")
+            Button { model.seek(index: 0) } label: { Image(systemName: "backward.end") }.help("Back to Start")
+            Button(action: model.previous) { Image(systemName: "chevron.left") }.help("Previous Cue")
             Button(action: model.toggleListening) {
-                Label(model.speech.isStarting ? "준비 취소" : model.speech.isListening ? "일시정지" : "말하며 시작",
+                Label(model.speech.isStarting ? "Cancel Setup" : model.speech.isListening ? "Pause" : "Start Reading",
                       systemImage: model.speech.isListening || model.speech.isStarting ? "pause.fill" : "mic.fill")
                     .frame(minWidth: 126)
             }.buttonStyle(.borderedProminent).controlSize(.large).disabled(model.document.cues.isEmpty)
-            Button(action: model.next) { Image(systemName: "chevron.right") }.help("다음 구간")
+            Button(action: model.next) { Image(systemName: "chevron.right") }.help("Next Cue")
             Spacer()
             Text("\(Int(model.progress * 100))%").font(.system(size: 12, design: .monospaced)).foregroundStyle(.secondary)
             ProgressView(value: model.progress).frame(width: 80)

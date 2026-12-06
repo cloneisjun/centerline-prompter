@@ -1,89 +1,89 @@
-# 검증 기록
+# Validation notes
 
-2026-11-30, Apple Silicon Mac, macOS 27.2.1, Swift 6.4.2 Command Line Tools 환경.
+## v0.3.1: English interface and public repository preparation (December 6, 2026)
 
-## v0.3.0 로컬 연속 인식과 균형 줄바꿈 (2026-12-01)
+- Converted app menus, controls, status/error messages, accessibility labels, and permission descriptions to English. New installations default to English; saved script-language preferences continue to be restored.
+- Translated the README and supporting documentation while retaining the original multilingual sample scripts and third-party license notices.
+- Passed 39 core checks, 24 native AppKit layout cases, and 6,300 monotonic scrolling frames. The release app built successfully and passed code-signature verification.
+- Built-app diagnostics loaded the bundled pinyin engine and all four samples, and reported installed on-device models for all four languages with no server fallback.
+- Checked all eight pre-publication commits (100 distinct file blobs, 43 historical paths) for common credential patterns and unexpected personal-media/draft paths; no matches were found.
+- This change did not repeat live microphone/Photo Booth recording tests or install over the user's running app.
 
-- 서버 인식 경로와 50초 정기 갱신을 제거함. macOS 26+의 SpeechAnalyzer/SpeechTranscriber로 전환하고, 네 언어 모델을 실제 설치한 뒤 진단에서 `localSupported=true`, `installed=true`, `serverFallback=false`를 확인함.
-- 인식이 어긋났을 때 최근 발화를 가까운 구간과 다시 정렬함. 반복 발화의 중복 이동과 미발화 구간 완료를 제한하며, 글씨 크기·너비 변경 시 누적 인식 기준점을 유지함. 한 글자 대본에서 관계없는 긴 발화가 들어오는 예외도 처리함.
-- 입력 음성이 끊기면 마이크를 다시 연결하고, 음성이 들어와도 결과가 오랫동안 없으면 로컬 인식기를 재준비함. 복구 중 입력은 최대 4초 보관함. 파일 검사에서 4초 시점에 복구를 강제하고 70/70자, 2개 세션으로 마지막까지 도달함. 설치본에서도 같은 검사 통과함.
-- 스피커·마이크를 사용하지 않는 실제 로컬 인식 검사: 한국어 63/63, 영어 126/126, 일본어 70/70, 중국어 34/34자. 네 언어 모두 마지막까지 도달함.
-- 현재 일본어 대본을 파일로 합성해 실시간 속도로 직접 공급함. 206.66초 음성에서 1097/1097자, 중간 결과 1046개, 인식 세션 1개로 완료함. 진행 사이 최대 간격은 2.95초였으며, 발화의 쉼을 포함하므로 순수 인식 지연 지표는 아님. 최종 매칭 코드로 해당 인식 로그를 다시 처리해 같은 완료 위치를 확인함.
-- 단어·어절·일본어 조사와 어미 경계를 우선하고, 실제 폰트 폭으로 줄 길이를 균형 있게 나눔. 문장부호만 다음 줄로 넘어가는 것을 막고, 중국어 각 줄 아래에 해당 병음을 배치함. 일본어와 중국어 실제 렌더 이미지 확인, 현재 일본어 대본을 포함한 24개 크기 조합의 넘침·내용 손실 검사 통과함.
-- 핵심 검사 39개, 오디오 보관·복구 검사, 24개 AppKit 화면 조건과 6300개 순방향 프레임 검사 통과함. 릴리스 빌드 및 설치본 서명·바이너리 일치·모델 상태 확인함. GUI에서 일본어 대본의 균형 줄바꿈과 로컬 마이크 시작·일시정지 전환을 확인함.
-- 소리를 외부로 재생하지 않았으며 개인 대본·합성 음성·인식 결과·화면은 저장소에 포함하지 않음. 실제 버스 소음 속 사용자의 발화 정확도, 장치 변경 복구, 모든 발화의 무오류는 이 검사로 보장하지 않음.
+## Earlier validation
 
-## 2026-11-30 음성 반응 지연 수정
+Historical checks below were recorded on an Apple Silicon Mac using macOS 27.2.1 and Swift 6.4.2 Command Line Tools, starting November 30, 2026. They describe specific development checks, not guarantees for every Mac, speaker, or recording environment.
 
-- 인식 결과 끝의 두 글자가 대본과 다르면 앞의 정확한 부분도 무시하던 문제를 네 언어에서 재현함. 기존 구현은 네 사례 모두 0자 진행, 수정 후 각각 영어 49/54자, 일본어 20/25자, 한국어 19/24자, 중국어 17/19자를 즉시 반영함. 나머지 미확인 부분을 추정해 넘기지 않음.
-- 신뢰도 90% 이상의 충분히 긴 앞부분만 인정하는 보완 경로를 추가함. 인식 결과 전체에 대한 기존 매칭과 순방향 제한은 유지함. 반복 문장 중복 이동·관계없는 짧은 공통 시작·인식 결과 수정 회귀 검사를 포함해 핵심 검사 33개 통과.
-- 정기 갱신 시 기존 요청을 바로 취소하던 동작을 마지막 결과를 기다리는 방식으로 변경함. 2초 내 응답이 없으면 전환하며, 전환·오류 재연결 중 새 음성을 최대 4초까지 순서대로 보관함. 정상 최종 결과 이후의 고정 150ms 대기를 제거함.
-- 실제 AVAudioPCMBuffer를 사용하는 별도 검사 통과: 버퍼 순서, 입력 버퍼 재사용 후 복사본 보존, 스테레오 채널, 반복 hold, 일시정지·수동 초기화 시 대기 음성 폐기, 연결 장애 시 메모리 상한.
-- 스피커를 사용하지 않는 진단 모드와 재실행 스크립트를 추가함. `say -o`로 합성 파일을 만들고 같은 SpeechService에 실시간 속도로 직접 공급함. 마이크 입력·스피커 출력 노드는 시작하지 않음. 시험 결과는 `/tmp/centerline-speech-*`에 저장하고 개인 대본을 바꾸지 않음.
-- macOS 업데이트 빌드의 음성 인식 재허용이 필요한 상태로, 실제 Apple 인식 결과 검증은 권한 처리 후 기록함. 네트워크 지연 감소율이나 버스 소음 환경의 정확도는 측정하지 않음.
+## v0.3.0: continuous local recognition and balanced line wrapping (December 1, 2026)
 
-## v0.2.3 스크롤 흔들림·문장 사라짐 수정
+- Removed server recognition and the scheduled 50-second session rollover. Migrated to macOS 26+ `SpeechAnalyzer` / `SpeechTranscriber`. All four language models were installed and diagnostics reported `localSupported=true`, `installed=true`, and `serverFallback=false`.
+- Realigned recent speech with nearby cues after recognition errors. Restricted duplicate progress from repeated speech and completion of unspoken text. Preserved recognition context when font size or width changed, and handled unrelated long speech against a one-character script.
+- Reconnected stalled microphone input and rebuilt local recognition when audio arrived without results. Buffered up to four seconds of audio during recovery. A file-input check forced recovery at four seconds and reached 70/70 characters across two sessions, including with the installed app.
+- Real on-device recognition with synthetic files, without speakers or microphones: Korean 63/63, English 126/126, Japanese 70/70, and Chinese 34/34 characters. All reached the end.
+- A longer Japanese script was synthesized and supplied directly at real-time speed: 206.66 seconds of audio, 1,097/1,097 characters, 1,046 intermediate results, and one recognition session. The longest interval between progress updates was 2.95 seconds; this includes pauses in speech and is not a pure recognition-latency metric. Replaying the log through the final matching code reached the same endpoint.
+- Balanced lines using actual font widths and preferred word/phrase boundaries, including Japanese particles and endings. Prevented punctuation-only continuation lines and aligned Chinese pinyin below each text line. Japanese and Chinese renders were inspected. Twenty-four size combinations, including the longer Japanese script, passed overflow and content-preservation checks.
+- Passed 39 core checks, audio buffering/recovery checks, 24 AppKit layout conditions, and 6,300 forward-motion frames. Release build, installed signature, binary equality, and model status were checked. The GUI showed balanced Japanese text and successful local microphone start/pause transitions.
+- Private scripts, synthetic audio, recognition logs, and camera images were not committed. These checks did not measure real bus-noise accuracy, physical device changes, or error-free recognition of every utterance.
 
-- v0.2.2의 구간별 SwiftUI 좌표 애니메이션, 높이 측정 상태 갱신, 일부 문장 뷰 교체 및 진행률에 따른 미리보기 투명도 변경을 제거함. 전체 대본을 고정된 글자 배치로 그리는 AppKit 표면으로 교체하고, 하나의 스크롤 좌표를 프레임마다 갱신함.
-- 새 음성 인식 결과는 이동 목표만 갱신함. 애니메이션을 처음부터 다시 시작하지 않으며, 읽기 중 스크롤 좌표는 뒤로 갈 수 없음. 이전 구간으로 수동 이동하거나 대본·글씨 크기·너비를 바꾸면 명시적으로 재배치함.
-- 문장 경계에서 뷰를 제거하지 않음. 아직 읽지 않은 문장은 흰색을 유지하고, 화면 바깥으로 이동한 부분만 창 경계에서 잘림. 읽은 글자의 색을 바꿀 때도 전체 문장의 글자 배치와 높이는 유지됨.
-- 핵심 회귀 검사 30개 통과. 빠른 목표 변경 중 역방향·초과 이동·과도한 프레임 이동 검사를 추가함.
-- 실제 AppKit 글꼴과 줄바꿈으로 24개 조합 검사 통과: 4개 언어 × 너비 360/680 × 글씨 24/38/64. 중국어 병음 포함. 읽는 동안 재측정 0회, 6,300개 프레임의 역방향 이동 0건, 문장 간격 변화·행 제거 0건, 마지막 화면의 텍스트 픽셀 확인. 수동 처음 이동도 검사함.
-- 별도 검증 창에서 일본어 연속 진행 화면을 확인함. 최종 설치본에서도 일본어 시험 음성을 마이크로 인식해 1 → 5번 구간까지 이동하고, 현재·다음 문장이 유지되는 화면과 프롬프터 버튼의 일시정지를 확인함. 릴리스 빌드 및 설치본 코드 서명 검증 통과.
+## Speech-response delay fix (November 30, 2026)
 
-## v0.2.2 프롬프터 조작과 읽기 흐름
+- Reproduced a stall where two incorrect characters at the end of a tentative result caused the correct prefix to be ignored. The original implementation advanced zero characters in all four language cases. The fix immediately credited English 49/54, Japanese 20/25, Korean 19/24, and Chinese 17/19 characters without guessing the unmatched remainder.
+- Added a fallback for a sufficiently long prefix with at least 90% confidence, preserving the existing whole-result match and forward-progress limits. Passed 33 core checks covering repeated sentences, unrelated short prefixes, and revised partial results.
+- At that time, scheduled rollover waited for the final result or a two-second timeout, buffering up to four seconds of audio during transitions and reconnects. Removed the fixed 150 ms wait after a normal final result. Scheduled rollover was later removed in v0.3.
+- Passed `AVAudioPCMBuffer` checks for ordering, owned copies, stereo channels, repeated holds, clearing buffered audio on pause/manual reset, and bounded memory during connection failures.
+- Added silent file diagnostics using `say -o` and real-time input to the same speech service. No microphone input or speaker output nodes were started. Results were stored under `/tmp/centerline-speech-*` without changing the personal draft.
+- Recognition permission needed to be granted again after a macOS/app build change. Actual Apple recognition results were recorded after that step. Network-latency improvements and bus-noise accuracy were not measured.
 
-- 프롬프터 왼쪽 위에 시작·일시정지·준비 취소 버튼을 추가함. 편집창을 닫고 클릭 통과를 켠 상태에서 실제 버튼 클릭으로 음성 인식 시작과 일시정지 전환을 확인함.
-- 현재·다음 문장의 본문을 같은 크기와 굵기의 흰색으로 표시함. 최종 설치본에서 일본어 현재·다음 문장의 흰색 표시를 육안 확인함. 중국어 병음도 현재·다음 구간에 같은 크기를 적용함.
-- 현재 구간의 정규화 문자 기준 50%부터 다음 구간으로 이동을 시작하고, 구간 끝에서 다음 문장이 기존 중앙 위치에 도착하도록 구현함. 음성 인식으로 위치가 바뀔 때 0.42초 애니메이션을 적용하며 macOS 동작 줄이기 설정을 존중함.
-- 일본어 시험 음성을 실제 마이크로 인식시킨 뒤 세 번째 구간의 일부를 추가로 읽었을 때, 구간 번호는 3으로 유지하면서 현재 문장과 다음 문장이 위로 이동하는 것을 확인함. 문장 완료 전에 미리 올라오는 동작을 확인한 뒤 일시정지함.
-- 회귀 검사 29개 통과. 절반 이전 고정·후반 진행 및 높이가 다른 문장 사이의 위치 연속성 검사를 추가함. 릴리스 빌드, 설치본 코드 서명 검증 통과.
-- 최종 앱은 기존 일본어 대본의 첫 문장에 맞춰 프롬프터를 띄워 두었고 음성 인식은 정지 상태임. 이번 변경의 중국어 병음 화면과 다중 디스플레이 이동은 별도 재검증하지 않음.
+## v0.2.3: stable scrolling and sentence continuity
 
-## 음성 인식 201 오류 수정
+- Replaced cue-by-cue SwiftUI animation, height updates, view replacement, and preview-opacity changes with a fixed AppKit text surface and one frame-driven scroll position.
+- Recognition updates only changed the target position. Scrolling did not restart its animation or reverse while reading. Manual backward navigation and script/font/width changes explicitly reset placement.
+- Cue boundaries did not remove views. Unread text stayed white, and changing read-text color preserved layout and height.
+- Passed 30 core checks, including rapid target changes, reversal, overshoot, and excessive frame movement.
+- Passed 24 actual AppKit font/layout combinations: four languages × widths 360/680 × font sizes 24/38/64, including Chinese pinyin. Recorded no remeasurement during reading, no reverse movement across 6,300 frames, and no sentence-spacing changes or removed lines. Checked final visible text pixels and manual reset.
+- Inspected continuous Japanese progress in a separate validation window. With the installed app and synthetic speech played through the microphone, cues advanced from 1 to 5 while current and next text stayed visible. Checked overlay pause, release build, and installed signature.
 
-- 원인: `localspeechrecognition` 로그의 `kLSRErrorDomain Code=201`, `Siri and Dictation are disabled`. 시스템 설정 → 키보드에서 받아쓰기가 꺼진 상태도 직접 확인함. 마이크·앱 음성 인식 권한과 별개인 시스템 설정 문제였음.
-- 받아쓰기 활성화 후 기존 앱에서 영어 시험 음성을 마이크로 인식해 진행률 0% → 8% 확인. 수정본 설치 후 같은 경로로 재검증해 0% → 17% 진행 확인. 검증 후 음성 인식은 일시정지함.
-- 앱은 이 오류가 발생하면 마이크와 인식 작업을 종료하고, 재연결을 반복하는 대신 받아쓰기 활성화 안내와 **받아쓰기 설정 열기** 버튼을 표시하도록 수정함. 외부 오류에 감싸인 201도 처리하며 다른 오류 코드·도메인은 기존 재연결 처리 유지.
-- 회귀 검사 27개 모두 통과. 직접 오류·감싸인 오류·다른 도메인의 201 및 일반 오류 구분 검사를 추가함. 릴리스 빌드, 설치본 바이너리 일치, 코드 서명 검증 통과.
-- 받아쓰기를 다시 끄는 실제 설정 변경은 하지 않았으므로 새 오류 안내·설정 버튼의 실기기 오류 화면은 미검증. 이번 마이크 검증은 영어이며 나머지 세 언어의 정확도와 실제 Photo Booth 녹화 파일은 별도 확인 대상임.
+## v0.2.2: overlay controls and reading flow
 
-## v0.2.1 변경 검증
+- Added start, pause, and cancel-setup controls to the overlay. Verified actual clicks with the editor closed and click-through enabled.
+- Used the same white text size/weight for current and next sentences, and matching pinyin sizes for both Chinese cues. Inspected Japanese text in the installed app.
+- Began advancing after 50% of the current normalized cue and brought the next cue to the center at cue completion. This version used a 0.42-second animation and respected Reduce Motion; v0.2.3 later replaced that animation path.
+- Observed upward movement during the third Japanese cue, before it completed, using actual microphone recognition of synthetic speech. Paused afterward.
+- Passed 29 core checks, release build, and installed signature checks. The session ended paused at the first sentence of the existing Japanese script. Chinese preview rendering and multi-display movement were not rechecked in that iteration.
 
-- 다음 문장 미리보기에 본문과 병음을 함께 배치하고, 중국어 오버레이 높이를 늘림. 병음 표시 옵션을 현재·다음 문장에 함께 적용함.
-- 릴리스 빌드와 설치본의 코드 서명 검증 통과. 기존 영어 예제 대본을 유지한 상태로 설치본 재실행 확인.
-- 사용자가 앱을 조작 중이어서 중국어로 바꾸는 UI 검사는 중단함. 이번 미리보기 변경의 실제 중국어 화면 검사는 아직 완료하지 않음.
+## Speech recognition error 201
 
-## v0.2 추가 검증
+- Diagnosed `kLSRErrorDomain Code=201`, “Siri and Dictation are disabled,” and confirmed Dictation was disabled in System Settings → Keyboard. This was separate from microphone and app speech permissions.
+- After enabling Dictation, English synthetic speech through the microphone advanced the existing app from 0% to 8%, then the rebuilt app from 0% to 17%. Recognition was paused afterward.
+- Changed this error path to stop recognition and show an action to open Dictation settings instead of repeatedly reconnecting. Covered wrapped 201 errors while preserving recovery for other domains/codes.
+- Passed 27 core checks, release build, installed binary equality, and signature verification. Dictation was not disabled again to reproduce the new error UI. Other language accuracy and actual Photo Booth video files were not verified in this check.
 
-- 실행형 회귀 검사 24개 통과. 기존 18개에 네 언어 예제 리소스·누적 발화 추적, 성조·다음자, 병음과 음성 추적 분리, 좁은 구간에서도 문장 문맥 보존, 영문·이모지 혼합, 번체 locale 설정의 간체 이전 검사를 추가함.
-- 설치된 앱 번들의 `--diagnose`에서 병음 엔진과 네 언어 예제 파일을 모두 읽는 것 확인. 별도 Node.js 실행 없이 JavaScriptCore에서 병음 변환 성공.
-- 언어 메뉴가 한국어·영어·일본어·중국어 간체 네 항목으로 표시되는 것 확인.
-- 중국어에서 **본문 아래 한어병음 표시**가 기본으로 켜져 있음. 설치된 앱의 실제 프롬프터에서 성조가 포함된 병음이 중국어 아래에 나타나는 것 확인.
-- 두 줄로 나뉜 긴 중국어 예제에서도 본문·병음·다음 문장이 겹치지 않는 것 확인.
-- **구간별 보기**에서도 여덟 중국어 예제 구간에 병음이 표시되는 것 확인.
-- v0.2 릴리스 빌드와 설치본의 코드 서명 검증 통과. 실제 마이크 발화 정확도는 아래 추가 확인 항목에 남아 있음.
+## v0.2.1: next-sentence pinyin
 
-## v0.1 기본 검증 기록
+- Added text and pinyin to the next-sentence preview, increased Chinese overlay height, and applied the pinyin toggle to both current and next cues.
+- Passed release build and installed signature verification, and relaunched with the existing English sample preserved.
+- The user was actively using the app, so the Chinese UI check was stopped. The actual Chinese preview for this iteration remained unverified.
 
-### 확인 완료
+## v0.2: samples and pinyin
 
-- 릴리스 빌드 성공. 앱 번들 생성과 `codesign --verify --deep --strict` 통과.
-- `PrompterCoreChecks` 18개 검사, 실패 0건. 네 언어의 누적 발화 텍스트, 간체·번체, 유니코드 처리, 무음·관련 없는 발화, 반복 결과, 아직 말하지 않은 문장 끝, 소규모 오인식, 부분 결과 수정, 인식 요청 갱신, 수동 이동, 짧은 구간, 장시간 대본, 빈 대본, 구간 분할, 읽은 부분 표시, 소수점, 좁은 오버레이, 과도한 앞쪽 이동 방지.
-- 설치된 앱의 편집창과 반투명 프롬프터 렌더링 확인. 현재 문장 흰 글씨, 그림자, 다음 문장 미리 보기와 구간 번호 표시.
-- Photo Booth 실행 및 창 감지. 편집창에 ‘Photo Booth 중앙’으로 표시됨을 확인.
-- 편집창의 다음 구간 버튼으로 진행률이 변경되는 것 확인.
-- 다섯 locale 선택 항목과 일본어의 Apple 서버 인식 안내 확인.
-- 편집창 닫기와 Command + 1로 다시 여는 동작 확인.
-- API 기능 조회: 한국어·영어는 기기 내 인식 가능, 일본어·중국어 두 locale은 서비스 사용 가능하나 기기 내 인식 불가로 보고됨.
+- Passed 24 executable regression checks, extending the original 18 with sample resources and cumulative tracking in four languages, tones and polyphones, separation of pinyin from matching, sentence context across narrow cues, mixed English/emoji, and migration from Traditional to Simplified Chinese preferences.
+- Installed-app diagnostics loaded the bundled pinyin engine and all four sample files. Conversion worked in JavaScriptCore without a separate Node.js process.
+- Confirmed four language options, pinyin enabled by default, tone marks below actual Chinese overlay text, non-overlapping text/pinyin/next-sentence layout for long two-line examples, and pinyin in all eight sample cues in Cue View.
+- Passed release build and installed signature checks. Actual microphone accuracy remained a separate real-world check.
 
-## 실사용에서 추가 확인할 항목
+## v0.1: initial checks
 
-- 실제 한국어·일본어·영어·중국어 사람 발화와 주변 소음에서의 정확도. v0.3 파일 인식 검사는 합성 음성이고, GUI에서는 로컬 마이크 연결과 일시정지까지 확인함.
-- Photo Booth 동영상 녹화 중 마이크 동시 사용 및 최종 저장 영상.
-- 실제 마이크 장치 변경과 음성 입력 중단 후 복구. v0.3부터 정기 세션 갱신과 서버 인식은 사용하지 않음.
-- 다른 앱에 포커스가 있을 때 실제 키보드로 전역 단축키 사용. UI 자동화의 합성 키로 Carbon 전역 단축키 발동을 확인하지 못했음. 앱 메뉴와 버튼으로도 동일 기능을 제공함.
-- 여러 디스플레이 및 Photo Booth 전체 화면 Space에서 배치.
-- 직접 드래그, 클릭 통과 상태에서 Photo Booth 조작.
+- Passed release build, app bundling, and `codesign --verify --deep --strict`.
+- Passed 18 core checks for cumulative speech, Simplified/Traditional Chinese, Unicode, silence/unrelated speech, repeated results, unspoken endings, minor recognition errors, revised partials, request rollover, manual seeking, short/long/empty scripts, cue splitting, read highlighting, decimals, narrow overlays, and bounded forward jumps.
+- Inspected the installed editor and translucent prompter, current white text/shadows, next-sentence preview, and cue numbering. Confirmed Photo Booth launch/detection and manual next-cue progress.
+- At that time, the UI had five locales and a Japanese server-recognition notice. The old API reported on-device support for Korean/English and service availability without on-device support for Japanese and two Chinese locales. These results were superseded by the v0.3 on-device migration.
+- Confirmed closing the editor and reopening it with Command + 1.
 
-검증용 카메라 화면이나 개인 대본은 저장소에 포함하지 않았습니다.
+## Remaining real-world checks
+
+- Recognition accuracy with real speakers of all four languages, varying accents, and background noise. The v0.3 file checks used synthetic speech; GUI checks covered microphone connection and pause.
+- Concurrent microphone use while recording video in Photo Booth, and the saved recording.
+- Physical input-device changes and recovery from interruptions.
+- Global shortcuts from a physical keyboard while another app is focused. Synthesized UI-automation keys did not verify Carbon global hotkeys; menu/button equivalents are available.
+- Multiple displays, Photo Booth full-screen Spaces, manual dragging, and click-through interaction.
+
+Validation camera images and personal drafts are not included in the repository.

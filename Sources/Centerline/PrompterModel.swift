@@ -22,7 +22,7 @@ final class PrompterModel: ObservableObject {
     @Published var confirmSample = false
     @Published private(set) var document: ScriptDocument
     @Published private(set) var position = 0
-    @Published var placement = "화면 중앙"
+    @Published var placement = "Screen center"
     @Published var fileError: String?
     var overlay: OverlayController?
     var showEditor: (() -> Void)?
@@ -52,7 +52,7 @@ final class PrompterModel: ObservableObject {
         speech.onTranscript = { [weak self] text in
             guard let self else { return }
             self.position = self.follower.consume(text)
-            if self.isFinished { self.speech.stop(message: "끝까지 읽었어요 · 수고하셨습니다") }
+            if self.isFinished { self.speech.stop(message: "Finished reading · Well done") }
         }
         speech.objectWillChange.sink { [weak self] _ in self?.objectWillChange.send() }.store(in: &subscriptions)
     }
@@ -84,7 +84,7 @@ final class PrompterModel: ObservableObject {
         else if !document.cues.isEmpty {
             position = document.characters.count
             follower.seek(to: position)
-            speech.stop(message: "끝까지 읽었어요 · 수고하셨습니다")
+            speech.stop(message: "Finished reading · Well done")
         }
     }
 
@@ -102,7 +102,7 @@ final class PrompterModel: ObservableObject {
     }
 
     func openPhotoBooth() {
-        guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.PhotoBooth") else { fileError = "Photo Booth를 찾을 수 없습니다."; return }
+        guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.PhotoBooth") else { fileError = "Photo Booth could not be found."; return }
         NSWorkspace.shared.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration()) { [weak self] _, error in
             DispatchQueue.main.async {
                 if let error { self?.fileError = error.localizedDescription }
@@ -118,30 +118,30 @@ final class PrompterModel: ObservableObject {
         guard panel.runModal() == .OK, let url = panel.url else { return }
         do {
             let attributes = try FileManager.default.attributesOfItem(atPath: url.path)
-            guard (attributes[.size] as? Int ?? 0) <= 300_000 else { fileError = "300 KB 이하의 텍스트 파일을 선택해 주세요."; return }
+            guard (attributes[.size] as? Int ?? 0) <= 300_000 else { fileError = "Choose a text file smaller than 300 KB."; return }
             script = try String(contentsOf: url, encoding: .utf8)
-        } catch { fileError = "UTF-8 텍스트 파일을 열 수 없습니다: \(error.localizedDescription)" }
+        } catch { fileError = "Could not open the UTF-8 text file: \(error.localizedDescription)" }
     }
 
     func exportScript() {
         let panel = NSSavePanel()
         panel.allowedContentTypes = [.plainText]
-        panel.nameFieldStringValue = "대본.txt"
+        panel.nameFieldStringValue = "script.txt"
         guard panel.runModal() == .OK, let url = panel.url else { return }
         do { try script.write(to: url, atomically: true, encoding: .utf8) }
         catch { fileError = error.localizedDescription }
     }
 
     private func rebuild() {
-        speech.stop(message: "대본이 변경되었습니다 · 처음부터 준비됐어요")
+        speech.stop(message: "Script updated · Ready from the beginning")
         document = ScriptDocument(String(script.prefix(50_000)), visualWidth: lastVisualWidth, language: language)
         follower = SpeechFollower(document: document)
         position = 0
-        if script.count > 50_000 { fileError = "대본은 앞의 50,000자까지만 표시합니다. 파일을 나눠 주세요." }
+        if script.count > 50_000 { fileError = "Only the first 50,000 characters are displayed. Please split your script into smaller files." }
     }
 
     private func saveScript() {
         do { try script.write(to: scriptURL, atomically: true, encoding: .utf8) }
-        catch { fileError = "대본 자동 저장에 실패했습니다: \(error.localizedDescription)" }
+        catch { fileError = "Could not save the script automatically: \(error.localizedDescription)" }
     }
 }
