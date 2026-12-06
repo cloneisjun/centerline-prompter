@@ -10,17 +10,21 @@
 <p align="center">
   <a href="#quick-start">Quick start</a> ·
   <a href="#what-you-can-do">Features</a> ·
-  <a href="#the-prompter">Screenshots</a> ·
+  <a href="#photo-booth-demo">Watch demo</a> ·
   <a href="#troubleshooting">Troubleshooting</a>
 </p>
 
+## Photo Booth demo
+
 <p align="center">
-  <img src="docs/images/editor.jpg" width="960" alt="Centerline’s English script editor with the sample script, overlay controls, language selector, and Start Reading button">
+  <img src="docs/images/photo-booth-demo.gif" width="800" alt="Animated demonstration of Centerline floating over Photo Booth: spoken words fade and the next sentence scrolls into place while the speaker stays visible">
 </p>
+<p align="center"><strong>Your camera preview stays visible. The script follows your voice.</strong><br>
+<a href="docs/images/photo-booth-demo.mp4">Watch the longer demo with sound</a> · <a href="docs/images/photo-booth-demo.gif">Open GIF</a></p>
 
 Centerline keeps your script near the camera while you record. It matches the words you say, dims the text you have read, and brings the next sentence into place. Pause, slow down, or rehearse a line at your own pace.
 
-The screenshots show the actual app with its bundled sample scripts. The interface is English; the script language is your choice.
+Demo replay made with recorded footage and Centerline’s real speech-following overlay; the Photo Booth gallery is cropped out. The interface is English; the script language is your choice.
 
 ## What you can do
 
@@ -63,18 +67,7 @@ Paste your text, use **Import**, or choose **Sample Script**. Select its **Langu
 
 ## The prompter
 
-<table>
-  <tr>
-    <th>English reading overlay</th>
-    <th>Chinese with tone-marked pinyin</th>
-  </tr>
-  <tr>
-    <td valign="top"><img src="docs/images/prompter.jpg" width="440" alt="Floating English prompter showing current and upcoming sentences, a Start Reading control, and a cue counter"></td>
-    <td valign="top"><img src="docs/images/pinyin.jpg" width="440" alt="Floating Chinese prompter with tone-marked pinyin beneath each sentence"></td>
-  </tr>
-</table>
-
-Both screenshots are paused, with background opacity increased for readability. The same overlay floats above Photo Booth when you record.
+The floating overlay sits over Photo Booth, as shown above. It stays visible while you use the camera controls and tracks your speech without a fixed scrolling speed.
 
 - **Font Size, Background Opacity, Overlay Width, Vertical Offset:** tune the text and placement to your camera setup.
 - **Follow Photo Booth:** follows the center of the visible window. It does not detect the exact camera preview area, so adjust the vertical offset if necessary.
@@ -93,6 +86,15 @@ Line wrapping stays fixed during reading, with a single forward-moving scroll po
 - **Cue View** turns the script into clickable sections. Select a cue to start there, or use the previous/next buttons. The progress indicator shows how far you have read.
 - The app pauses automatically at the end of the script. **Start Reading** then restarts from the beginning.
 - Editing the script or changing its language pauses speech tracking and resets the reading position. Only the first 50,000 characters are displayed; split longer scripts into smaller files.
+
+<details>
+<summary><strong>See the script editor and overlay controls</strong></summary>
+
+<p><img src="docs/images/editor.jpg" width="960" alt="Centerline’s English script editor with the sample script, overlay controls, language selector, and Start Reading button"></p>
+
+Prepare your script and adjust the overlay before recording. This screenshot uses the bundled English sample.
+
+</details>
 
 <details>
 <summary><strong>See Cue View with Chinese pinyin</strong></summary>
