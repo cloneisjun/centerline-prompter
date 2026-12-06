@@ -1,12 +1,43 @@
-# Centerline
+<p align="center">
+  <img src="docs/images/app-icon.png" width="104" height="104" alt="Centerline app icon">
+</p>
 
-A native macOS teleprompter that floats over Photo Booth and follows what you actually say. Keep your eyes near the camera and read at your own pace.
+<h1 align="center">Centerline</h1>
 
-Centerline uses Apple’s on-device speech models for **English, Korean, Japanese, and Simplified Chinese**. It requires **macOS 26 or later**. The interface and first-launch language are English; you can select any supported script language.
+<p align="center"><strong>Eyes on the camera. Read at your own pace.</strong></p>
+<p align="center">A native macOS teleprompter that follows your speech over Photo Booth.</p>
+<p align="center">macOS 26+ · On-device recognition · English, Korean, Japanese & Chinese</p>
+<p align="center">
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#what-you-can-do">Features</a> ·
+  <a href="#the-prompter">Screenshots</a> ·
+  <a href="#troubleshooting">Troubleshooting</a>
+</p>
 
-## Build and run
+<p align="center">
+  <img src="docs/images/editor.jpg" width="960" alt="Centerline’s English script editor with the sample script, overlay controls, language selector, and Start Reading button">
+</p>
 
-Install Apple’s Command Line Tools with a Swift SDK that includes `SpeechAnalyzer`, then run:
+Centerline keeps your script near the camera while you record. It matches the words you say, dims the text you have read, and brings the next sentence into place. Pause, slow down, or rehearse a line at your own pace.
+
+The screenshots show the actual app with its bundled sample scripts. The interface is English; the script language is your choice.
+
+## What you can do
+
+| Feature | In practice |
+| --- | --- |
+| **Follow your speech** | Spoken words advance the script. Silence holds your place, completed text fades, and the next sentence stays visible. |
+| **Stay near the camera** | Float the prompter over Photo Booth, follow its window center, adjust the offset, or drag it into place. Click-through keeps the camera controls accessible. |
+| **Read in four languages** | Choose English, Korean, Japanese, or Simplified Chinese, with a ready-to-read sample for each. |
+| **Get Chinese reading support** | Tone-marked pinyin appears below the current and upcoming text and in Cue View. Traditional Chinese input is displayed as Simplified Chinese. |
+| **Rehearse and recover your place** | Click any cue, go back or forward, restart from the beginning, and watch reading progress. Global shortcuts work while another app is active. |
+| **Keep drafts on your Mac** | Import and export text files, resume an automatically saved draft, and use Apple’s local speech models without an API key or subscription. |
+
+## Quick start
+
+### 1. Build the app
+
+You need **macOS 26 or later** and Apple’s Command Line Tools with a Swift SDK that includes `SpeechAnalyzer`. If the tools are not installed, run `xcode-select --install` first.
 
 ```sh
 git clone https://github.com/cloneisjun/centerline-prompter.git
@@ -15,30 +46,64 @@ cd centerline-prompter
 open build/Centerline.app
 ```
 
-The build script creates a locally ad-hoc-signed application. It does not create a Developer ID-signed or notarized distribution. Rebuilding the app can require granting macOS permissions again. No npm install, API key, or paid speech service is needed.
+The script creates `build/Centerline.app` with a local ad-hoc signature. You can move it into your Applications folder after building. There is no notarized installer in this repository. Rebuilding may require granting macOS permissions again.
 
-## Record a video
+### 2. Prepare the script
 
-1. Open **Centerline** and paste your script, or choose **Sample Script**.
-2. Select the script’s **Language**. One language is used per session; Centerline does not automatically detect or translate mixed-language speech.
-3. Click **Open Photo Booth** to show the prompter over the Photo Booth window.
-4. Click **Start Reading** and allow microphone access. The first use of a language may download its on-device speech model.
-5. Switch Photo Booth to video mode and start recording there.
+Paste your text, use **Import**, or choose **Sample Script**. Select its **Language** before starting. Each session uses one language; mixed-language auto-detection and translation are not supported.
 
-Spoken text fades as Centerline matches your speech to the script. The next sentence moves into place as you finish the current cue. Silence alone does not advance the script.
+### 3. Record in Photo Booth
 
-Photo Booth records the camera image, so the separate prompter window is not composited into its video. A screen recording can include the prompter; Centerline does not hide itself from screen sharing.
+1. Click **Open Photo Booth**. The prompter appears over its window.
+2. Click **Start Reading** and allow microphone access. The first use of a language may download its on-device model.
+3. Select video mode in Photo Booth and start recording there.
+4. Read naturally. Pause with the overlay button or **Control + Option + Space**.
 
-### Adjust the overlay
+**Centerline displays the script; Photo Booth records the video.** The prompter is a separate window, so its text is not composited into Photo Booth’s camera recording. Screen recording or screen sharing can include the overlay.
 
-- Change **Font Size**, **Background Opacity**, **Overlay Width**, and **Vertical Offset**.
-- **Follow Photo Booth** tracks the center of the visible Photo Booth window, not the exact camera preview area. Adjust the vertical offset if needed.
-- **Click-through** lets clicks pass to Photo Booth. The overlay’s **Start Reading / Pause** button remains clickable.
-- **Preview Next Sentence** keeps upcoming text visible. Scrolling begins after the midpoint of the current cue; turning this option off keeps the current cue centered.
-- Line wrapping stays fixed while reading. A single forward-moving scroll position carries the script through cue boundaries without removing or fading unread sentences.
-- To position the overlay manually, turn off **Follow Photo Booth** and **Click-through**, then drag the text area.
-- Resizing or changing the font reflows cues while preserving the reading position. Word and phrase boundaries are preferred, and line lengths are balanced.
-- Closing the editor leaves the menu bar controls and global shortcuts available. Pause or quit to turn off the microphone.
+## The prompter
+
+<table>
+  <tr>
+    <th>English reading overlay</th>
+    <th>Chinese with tone-marked pinyin</th>
+  </tr>
+  <tr>
+    <td valign="top"><img src="docs/images/prompter.jpg" width="440" alt="Floating English prompter showing current and upcoming sentences, a Start Reading control, and a cue counter"></td>
+    <td valign="top"><img src="docs/images/pinyin.jpg" width="440" alt="Floating Chinese prompter with tone-marked pinyin beneath each sentence"></td>
+  </tr>
+</table>
+
+Both screenshots are paused, with background opacity increased for readability. The same overlay floats above Photo Booth when you record.
+
+- **Font Size, Background Opacity, Overlay Width, Vertical Offset:** tune the text and placement to your camera setup.
+- **Follow Photo Booth:** follows the center of the visible window. It does not detect the exact camera preview area, so adjust the vertical offset if necessary.
+- **Click-through:** lets clicks reach Photo Booth while the overlay’s start/pause button remains clickable.
+- **Preview Next Sentence:** moves upcoming text into place as you read. Turn it off to keep the current cue centered.
+- **Manual placement:** turn off Follow Photo Booth and Click-through, then drag the text area. Use **Recenter** to center it again.
+
+Line wrapping stays fixed during reading, with a single forward-moving scroll position. Resizing or changing font size reflows cues while preserving your place. Closing the editor leaves the menu bar controls available; pause or quit to turn off the microphone.
+
+## Prepare and rehearse
+
+### Scripts and files
+
+- **Import** opens UTF-8 plain-text or Markdown files up to 300 KB. Markdown is read as plain text, so remove headings or stage directions you do not want to say.
+- **Save** exports your script as a text file. The current draft also saves automatically and is restored on the next launch.
+- **Cue View** turns the script into clickable sections. Select a cue to start there, or use the previous/next buttons. The progress indicator shows how far you have read.
+- The app pauses automatically at the end of the script. **Start Reading** then restarts from the beginning.
+- Editing the script or changing its language pauses speech tracking and resets the reading position. Only the first 50,000 characters are displayed; split longer scripts into smaller files.
+
+<details>
+<summary><strong>See Cue View with Chinese pinyin</strong></summary>
+
+<p><img src="docs/images/cue-view.jpg" width="960" alt="Centerline Cue View showing numbered Chinese sentences with tone-marked pinyin and the Show Pinyin Below Text option"></p>
+
+Click any numbered sentence to choose your starting point. Pinyin is generated offline and helps with pronunciation; it is not part of the text matched against your speech. The **Show Pinyin Below Text** option applies to the current sentence, upcoming text, and Cue View.
+
+</details>
+
+[Sample scripts](docs/sample-scripts.md) take roughly 30–60 seconds each. Try a pause and a change of pace to check tracking before recording. Check proper names and uncommon Chinese polyphonic words separately.
 
 ### Keyboard shortcuts
 
@@ -50,31 +115,34 @@ Photo Booth records the camera image, so the separate prompter window is not com
 | Toggle click-through | Control + Option + L |
 | Open script editor | Command + 1, while Centerline is active |
 
-In **Cue View**, click a sentence to start reading there. Editing the script or changing its language pauses recognition and resets the reading position. Use manual cue navigation if recognition loses your place.
+## Privacy and local speech
 
-### Sample scripts and Chinese pinyin
+All four languages use Apple’s `SpeechAnalyzer` and `SpeechTranscriber` on your Mac, without a server recognition fallback. Internet is needed to download a language model the first time. Your speech and script hints stay on-device during reading.
 
-[Sample scripts](docs/sample-scripts.md) provide roughly 30–60 seconds of reading in each supported language. Try varying your pace and pausing mid-script to check tracking.
+- Audio files are not saved. Recognition results remain in memory while the app runs.
+- The draft lives at `~/Library/Application Support/Centerline/draft.txt`.
+- Preferences use the `dev.hyeongjun.centerline` macOS defaults domain.
+- No API key, npm installation, or paid speech-service account is required.
 
-Chinese text is displayed in Simplified Chinese with tone-marked pinyin beneath each line. Pinyin also appears in the next-sentence preview and Cue View. Turn it off with **Show Pinyin Below Text**.
+Recognition runs continuously and attempts to recover after input or transcription stalls. Recent speech is realigned to nearby cues after omissions or recognition errors, with limits on repeated-sentence jumps. Numbers, names, Japanese kanji/kana differences, and substantial paraphrases can still cause mismatches. Write close to the words you intend to say, and use manual cue navigation when needed.
 
-Paste only the Chinese script. Pinyin is generated offline from the bundled dictionary and is not part of speech matching. Traditional Chinese is displayed as Simplified Chinese. Check proper names and uncommon polyphonic words separately.
+## Troubleshooting
 
-## Speech processing and storage
+| What you see | What to try |
+| --- | --- |
+| Microphone permission is required | Enable Centerline in **System Settings → Privacy & Security → Microphone**, then start again. |
+| Dictation is disabled | Use **Open Dictation Settings**, enable macOS Dictation, and retry. |
+| The model is downloading | Keep an internet connection for the first download of that language. Subsequent reading uses the installed model. |
+| The script is not advancing | Check the language, microphone meter, and recognized text in **Speech Tracking**. Select your current cue and read the script’s actual words. |
+| The overlay is off-center | Adjust Vertical Offset. For manual placement, turn off Follow Photo Booth and Click-through, then drag the overlay. |
+| You cannot click Photo Booth | Enable Click-through. The prompter’s own start/pause control stays available. |
+| A shortcut is already in use | Use the editor or Centerline’s menu bar icon, or resolve the conflicting shortcut in the other app. |
 
-Centerline uses Apple’s `SpeechAnalyzer` and `SpeechTranscriber`. All four supported languages run on-device, with no server recognition fallback. Internet is needed for the initial language-model download; speech and script hints stay on-device during reading.
+You can inspect bundled resources and model availability without opening the microphone:
 
-- Audio files are not saved. Recognition results remain in memory while the app is running.
-- Your draft is saved automatically to `~/Library/Application Support/Centerline/draft.txt`.
-- Preferences are stored in the `dev.hyeongjun.centerline` macOS defaults domain.
-- Personal drafts and recognition logs are not part of this repository.
-- Recognition runs continuously. The app reconnects if microphone input stops for more than three seconds, or audio arrives without recognition results for more than ten seconds. Up to four seconds of incoming audio are buffered during recovery.
-- Recent speech is realigned to nearby cues after omissions or recognition errors. Repeated sentences are constrained to reduce accidental forward jumps.
-- A sufficiently strong spoken prefix can advance even when the tentative ending is wrong. Unspoken sentence endings are not inferred.
-
-Numbers and their spoken forms, names, Japanese kanji/kana differences, and substantial paraphrases can still cause mismatches. Write the script close to the words you intend to say.
-
-If macOS reports that Dictation is disabled, use **Open Dictation Settings** to enable it and retry. For microphone permission errors, check **System Settings → Privacy & Security → Microphone**.
+```sh
+build/Centerline.app/Contents/MacOS/Centerline --diagnose
+```
 
 ## Development and checks
 
