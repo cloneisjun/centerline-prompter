@@ -20,7 +20,7 @@
   <img src="docs/images/photo-booth-demo.gif" width="800" alt="Animated demonstration of Centerline floating over Photo Booth: spoken words fade and the next sentence scrolls into place while the speaker stays visible">
 </p>
 <p align="center"><strong>Your camera preview stays visible. The script follows your voice.</strong><br>
-<a href="docs/images/photo-booth-demo.mp4">Watch the longer demo with sound</a> · <a href="docs/images/photo-booth-demo.gif">Open GIF</a></p>
+<a href="docs/images/photo-booth-demo.gif">Open GIF</a></p>
 
 Centerline keeps your script near the camera while you record. It matches the words you say, dims the text you have read, and brings the next sentence into place. Pause, slow down, or rehearse a line at your own pace.
 
