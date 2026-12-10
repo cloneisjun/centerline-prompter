@@ -19,43 +19,41 @@
 
 ## Photo Booth demo
 
-### English
+**Your camera preview stays visible. The script follows your voice.**
 
-<p align="center">
-  <img src="docs/images/photo-booth-demo.gif" width="800" alt="Animated demonstration of Centerline floating over Photo Booth: spoken words fade and the next sentence scrolls into place while the speaker stays visible">
-</p>
-<p align="center"><strong>Your camera preview stays visible. The script follows your voice.</strong><br>
-<a href="docs/images/photo-booth-demo.gif">Open GIF</a></p>
+Scroll horizontally to explore the demos →
+
+<table>
+  <tr>
+    <th>English</th>
+    <th>Japanese · 日本語</th>
+    <th>Simplified Chinese · 简体中文</th>
+    <th>Traditional Chinese input · 繁體中文輸入</th>
+  </tr>
+  <tr>
+    <td><img src="docs/images/photo-booth-demo.gif" width="640" alt="Animated demonstration of Centerline floating over Photo Booth: spoken words fade and the next sentence scrolls into place while the speaker stays visible"></td>
+    <td><img src="docs/images/photo-booth-demo-ja.gif" width="640" alt="Japanese demo: Hyeongjun introduces Clone as the native overlay fades spoken text and scrolls to how Clone learns your judgment and predicts your next prompt"></td>
+    <td><img src="docs/images/photo-booth-demo-zh-cn.gif" width="640" alt="Simplified Chinese demo with pinyin: Hyeongjun introduces himself as a Clone cofounder and describes the AI research company"></td>
+    <td><img src="docs/images/photo-booth-demo-zh-tw.gif" width="640" alt="Traditional Chinese input demo: Hyeongjun describes Clone-in-the-Loop; Centerline normalizes the script to Simplified Chinese and displays pinyin"></td>
+  </tr>
+  <tr>
+    <td>Your camera preview stays visible.</td>
+    <td>「Cloneは、あなたの判断を学習して…」</td>
+    <td>「我是 Clone 的共同创办人。」</td>
+    <td>「我們想做的，就是 Clone-in-the-Loop。」</td>
+  </tr>
+</table>
 
 Centerline keeps your script near the camera while you record. It matches the words you say, dims the text you have read, and brings the next sentence into place. Pause, slow down, or rehearse a line at your own pace.
 
-The English demo replays recorded footage through Centerline’s speech-following overlay. The clips below use Hyeongjun’s recorded Clone introductions and the same native overlay, with reading progress replayed from caption timings. They illustrate the reading experience, not a live recognition benchmark. Each GIF loops for 10 seconds at 800 × 560; the Photo Booth gallery is cropped out. The interface is English; the script language is your choice.
+<details>
+<summary>About these demos</summary>
 
-### Japanese · 日本語
+The English demo replays recorded footage through Centerline’s speech-following overlay. The Japanese and Chinese clips use Hyeongjun’s recorded Clone introductions and the same native overlay, with reading progress replayed from caption timings. They illustrate the reading experience, not a live recognition benchmark. Each GIF loops for 10 seconds at 800 × 560; the Photo Booth gallery is cropped out. The interface is English; the script language is your choice.
 
-<p align="center">
-  <img src="docs/images/photo-booth-demo-ja.gif" width="800" alt="Japanese demo: Hyeongjun introduces Clone as the native overlay fades spoken text and scrolls to how Clone learns your judgment and predicts your next prompt">
-</p>
-<p align="center"><strong>「Cloneは、あなたの判断を学習して…」</strong><br>
-<a href="docs/images/photo-booth-demo-ja.gif">Open Japanese GIF</a></p>
+Centerline converts Traditional Chinese input to Simplified Chinese for display and recognition; the Traditional Chinese input clip shows that behavior, with pinyin enabled. The two Chinese clips use different excerpts from the same Mandarin recording.
 
-### Simplified Chinese · 简体中文
-
-<p align="center">
-  <img src="docs/images/photo-booth-demo-zh-cn.gif" width="800" alt="Simplified Chinese demo with pinyin: Hyeongjun introduces himself as a Clone cofounder and describes the AI research company">
-</p>
-<p align="center"><strong>「我是 Clone 的共同创办人。」</strong><br>
-<a href="docs/images/photo-booth-demo-zh-cn.gif">Open Simplified Chinese GIF</a></p>
-
-### Traditional Chinese input · 繁體中文輸入
-
-<p align="center">
-  <img src="docs/images/photo-booth-demo-zh-tw.gif" width="800" alt="Traditional Chinese input demo: Hyeongjun describes Clone-in-the-Loop; Centerline normalizes the script to Simplified Chinese and displays pinyin">
-</p>
-<p align="center"><strong>「我們想做的，就是 Clone-in-the-Loop。」</strong><br>
-<a href="docs/images/photo-booth-demo-zh-tw.gif">Open Traditional Chinese input GIF</a></p>
-
-Centerline converts Traditional Chinese input to Simplified Chinese for display and recognition; this clip shows that behavior, with pinyin enabled. The two Chinese clips use different excerpts from the same Mandarin recording.
+</details>
 
 ## What you can do
 
