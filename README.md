@@ -8,6 +8,9 @@
 <p align="center">A native macOS teleprompter that follows your speech over Photo Booth.</p>
 <p align="center">macOS 26+ · On-device recognition · English, Korean, Japanese & Chinese</p>
 <p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a>
+</p>
+<p align="center">
   <a href="#quick-start">Quick start</a> ·
   <a href="#what-you-can-do">Features</a> ·
   <a href="#photo-booth-demo">Watch demo</a> ·
@@ -180,3 +183,7 @@ The file-recognition script targets the installed app at `~/Applications/Centerl
 - `scripts`: app bundle creation, icon generation, local signing, and validation helpers.
 
 The bundled `pinyin-pro` 3.29.5 library runs in macOS JavaScriptCore. Its MIT license is included; see [third-party notices](THIRD_PARTY_NOTICES.md). Centerline’s prompter implementation is independent. [Design references](docs/references.md) document the projects and Apple APIs consulted.
+
+## License
+
+Centerline is released under the [MIT License](LICENSE). Bundled third-party code keeps its own license; see [third-party notices](THIRD_PARTY_NOTICES.md).
