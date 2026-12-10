@@ -53,14 +53,46 @@ Centerline keeps your script near the camera while you record. It matches the wo
 
 ## What you can do
 
-| Feature | In practice |
-| --- | --- |
-| **Follow your speech** | Spoken words advance the script. Silence holds your place, completed text fades, and the next sentence stays visible. |
-| **Stay near the camera** | Float the prompter over Photo Booth or place it freely, and tune it with a live preview. Lock it so clicks reach the camera controls underneath. |
-| **Read in four languages** | Paste English, Korean, Japanese, or Mandarin Chinese. The language is detected from the script, with no setting to choose. Each language has a ready-to-read sample. |
-| **Get Chinese reading support** | Simplified Chinese uses Pinyin; Traditional Chinese keeps the original characters and uses Zhuyin (注音). Reading guides appear below the text and in Cues. |
-| **Rehearse and recover your place** | Click any cue, go back or forward, restart from the beginning, and watch reading progress. Global shortcuts work while another app is active. |
-| **Keep drafts on your Mac** | Import and export text files, resume an automatically saved draft, and use Apple’s local speech models without an API key or subscription. |
+Everything happens in one window. The numbers match the table below.
+
+<p align="center">
+  <img src="docs/images/tour-editor.jpg" width="900" alt="Centerline’s script editor with numbered callouts: 1 the Edit and Cues switch, 2 the language badge showing A English, 3 Import, Save, and Samples, 4 Start Reading with the cue buttons, 5 the live prompter preview and sliders, 6 Photo Booth or Free placement and the lock, 7 Open Photo Booth and the Prompter button">
+</p>
+
+| | Control | What it does |
+| :-: | --- | --- |
+| **1** | **Edit / Cues** | Type or paste in **Edit**. **Cues** lists the script sentence by sentence so you can choose where to start. |
+| **2** | **Language badge** | Shows the language detected from your script, such as **A English ✨**. There is nothing to set; click it only to correct a wrong guess. |
+| **3** | **Import · Save · Samples** | Open a .txt or .md file, save the script, or load a ready-to-read sample in English, Korean, Japanese, or Chinese. Replacing a script shows **Undo**. |
+| **4** | **Start Reading** | Starts following your voice. ⏮ returns to the start, ‹ › move one cue, and the bar on the right shows your progress. |
+| **5** | **Live preview** | Shows the prompter over a camera frame while you change text size, background, and width. Drag the preview up or down to move the prompter. |
+| **6** | **Photo Booth / Free · Locked** | Center the prompter on Photo Booth or place it anywhere. **Locked** lets your clicks reach Photo Booth underneath. |
+| **7** | **Open Photo Booth · Prompter** | Opens Photo Booth with the prompter on top, or shows and hides the prompter. |
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/feature-prompter.jpg" alt="The floating prompter at cue 4 of 11: the sentence already read is dimmed at the top, the current sentence is centered in white, the next sentence waits below, and a Start Reading button sits in the corner"></td>
+    <td width="50%"><img src="docs/images/feature-cues.jpg" alt="Cues view of the English sample: three read sentences with check marks, the current sentence highlighted with a play mark, and numbered upcoming sentences"></td>
+  </tr>
+  <tr>
+    <td valign="top"><strong>The prompter follows your speech.</strong> Text you have read fades, the current sentence stays in the middle, and the next one waits below. When you pause, it waits too. Start or pause with the button on the prompter itself.</td>
+    <td valign="top"><strong>Start from any sentence.</strong> In <strong>Cues</strong>, ✓ marks what you have read and ▶ the current sentence. Click a sentence to continue from there.</td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/images/feature-language.jpg" alt="The language badge opened below A English: Detected: English, with tiles for English, 한국어, 日本語, 简体中文, and 繁體中文"></td>
+    <td width="50%"><img src="docs/images/feature-app-language.jpg" alt="The Centerline menu with App Language opened: Same as Mac is checked, followed by English, 한국어, 日本語, 简体中文, and 繁體中文"></td>
+  </tr>
+  <tr>
+    <td valign="top"><strong>Fix a wrong guess in one click.</strong> Click the badge to see what was detected and choose another language. Pasting a script in a different language switches back to automatic detection.</td>
+    <td valign="top"><strong>Use Centerline in your language.</strong> The interface comes in English, Korean, Japanese, and Simplified and Traditional Chinese, and follows your Mac. Choose another under <strong>Centerline › App Language</strong>.</td>
+  </tr>
+</table>
+
+- **Chinese reading support:** Simplified Chinese shows Pinyin. Traditional Chinese keeps its characters and shows Zhuyin (注音) below the text and in Cues.
+- **Works while Photo Booth is in front:** Global shortcuts start, pause, and move between cues. See [Keyboard shortcuts](#keyboard-shortcuts).
+- **Stays on your Mac:** Drafts save automatically, and Apple’s on-device speech models do the listening, with no account or API key.
+
+Coming from v0.3? See [what changed in v0.4](docs/ui-changes.md).
 
 ## Quick start
 
@@ -119,15 +151,6 @@ Line wrapping stays fixed during reading, with a single forward-moving scroll po
 - Editing the script or correcting its language pauses speech tracking and resets the reading position. Only the first 50,000 characters are displayed; split longer scripts into smaller files.
 
 <details>
-<summary><strong>See the script editor and prompter controls</strong></summary>
-
-<p><img src="docs/images/editor.jpg" width="960" alt="Centerline’s script editor with the English sample, an automatically detected A English badge, a live prompter preview, icon sliders, placement and lock controls, and the Start Reading button"></p>
-
-Prepare your script and adjust the prompter before recording. This screenshot uses the bundled English sample. See [what changed in v0.4](docs/ui-changes.md) for a before-and-after comparison.
-
-</details>
-
-<details>
 <summary><strong>See Cues with Chinese pinyin</strong></summary>
 
 <p><img src="docs/images/cue-view.jpg" width="960" alt="Centerline Cues showing Chinese sentences with tone-marked pinyin: two read cues with check marks, the current cue highlighted, and the Pinyin switch turned on"></p>
@@ -170,6 +193,7 @@ Recognition runs continuously and attempts to recover after input or transcripti
 | The script is not advancing | Check the language badge, the microphone meter, and the heard text under **Speech**. Select your current cue and read the script’s actual words. |
 | The overlay is off-center | Drag the prompter up or down in the preview, or use **Up / Down**. To place it anywhere, choose **Free** and drag the overlay. |
 | You cannot click Photo Booth | Click **Unlocked** to lock the prompter, or press Control + Option + L. The prompter’s own start/pause control stays available. |
+| The app is in the wrong language | Choose it under **Centerline › App Language**, or **Same as Mac** to follow macOS. Centerline reopens in that language. |
 | A shortcut is already in use | A warning icon marks it under **Shortcuts**. Use the editor or Centerline’s menu bar icon, or resolve the conflicting shortcut in the other app. |
 
 You can inspect bundled resources and model availability without opening the microphone:
@@ -187,8 +211,11 @@ swift run PrompterCoreChecks
 # AppKit layout and scrolling checks across languages and sizes
 bash scripts/check-reading-surface.sh
 
-# Editor flows and language detection, rendered offscreen with a temporary draft
+# Editor flows and language detection, rendered offscreen in each interface language with a temporary draft
 bash scripts/check-editor-ui.sh
+
+# Every interface string has a Korean, Japanese, Simplified and Traditional Chinese translation
+python3 scripts/check-localization.py
 
 # Audio ordering, buffering, and disposal during recovery
 bash scripts/check-speech-audio.sh
@@ -213,6 +240,7 @@ The file-recognition script targets the installed app at `~/Applications/Centerl
 - `Sources/PrompterCore`: language detection, text normalization, cue segmentation, and speech-to-script alignment.
 - `Sources/Centerline`: SwiftUI editor, AppKit overlay, Apple Speech audio pipeline, and global shortcuts.
 - `Tests`: core regression checks, AppKit layout and editor checks, and audio/recognition checks.
+- `Localization`: interface text in Korean, Japanese, and Simplified and Traditional Chinese, keyed by the English text.
 - `scripts`: app bundle creation, icon generation, local signing, and validation helpers.
 
 The bundled `pinyin-pro` 3.29.5 library runs in macOS JavaScriptCore. Its MIT license is included; see [third-party notices](THIRD_PARTY_NOTICES.md). Centerline’s prompter implementation is independent. [Design references](docs/references.md) document the projects and Apple APIs consulted.
