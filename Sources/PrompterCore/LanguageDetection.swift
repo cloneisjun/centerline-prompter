@@ -28,6 +28,16 @@ public extension ScriptLanguage {
             (.chinese, japanese ? 0 : han)
         ]
         guard let best = scores.max(by: { $0.1 < $1.1 }), best.1 > 0 else { return nil }
-        return best.0
+        guard best.0 == .chinese else { return best.0 }
+        // Compare only Han characters: punctuation/Latin must not decide the variant.
+        // Shared characters and ties default to Simplified; the badge can correct it.
+        let source = String(text.unicodeScalars.prefix(20_000).filter {
+            (0x3400...0x9FFF).contains($0.value) || (0xF900...0xFAFF).contains($0.value)
+        })
+        let simplified = ChineseReading.simplified(source)
+        let traditional = source.applyingTransform(StringTransform("Simplified-Traditional"), reverse: false) ?? source
+        let traditionalCount = zip(source, simplified).filter { $0 != $1 }.count
+        let simplifiedCount = zip(source, traditional).filter { $0 != $1 }.count
+        return traditionalCount > simplifiedCount ? .chineseTraditional : .chinese
     }
 }

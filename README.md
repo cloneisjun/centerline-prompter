@@ -35,12 +35,12 @@ Scroll horizontally to explore the demos →
   <tr>
     <th>Japanese · 日本語</th>
     <th>Simplified Chinese · 简体中文</th>
-    <th>Traditional Chinese input · 繁體中文輸入</th>
+    <th>Traditional Chinese · 繁體中文</th>
   </tr>
   <tr>
     <td><img src="docs/images/photo-booth-demo-ja.gif" width="400" alt="Japanese demo: Hyeongjun introduces Clone as the native overlay fades spoken text and scrolls to how Clone learns your judgment and predicts your next prompt"></td>
     <td><img src="docs/images/photo-booth-demo-zh-cn.gif" width="400" alt="Simplified Chinese demo with pinyin: Hyeongjun introduces himself as a Clone cofounder and describes the AI research company"></td>
-    <td><img src="docs/images/photo-booth-demo-zh-tw.gif" width="400" alt="Traditional Chinese input demo: Hyeongjun describes Clone-in-the-Loop; Centerline normalizes the script to Simplified Chinese and displays pinyin"></td>
+    <td><img src="docs/images/photo-booth-demo-zh-tw.gif" width="400" alt="Traditional Chinese demo with Zhuyin: Hyeongjun describes Clone-in-the-Loop while Traditional characters and Zhuyin pronunciation appear in the overlay"></td>
   </tr>
   <tr>
     <td>「Cloneは、あなたの判断を学習して…」</td>
@@ -58,7 +58,7 @@ Centerline keeps your script near the camera while you record. It matches the wo
 | **Follow your speech** | Spoken words advance the script. Silence holds your place, completed text fades, and the next sentence stays visible. |
 | **Stay near the camera** | Float the prompter over Photo Booth or place it freely, and tune it with a live preview. Lock it so clicks reach the camera controls underneath. |
 | **Read in four languages** | Paste English, Korean, Japanese, or Mandarin Chinese. The language is detected from the script, with no setting to choose. Each language has a ready-to-read sample. |
-| **Get Chinese reading support** | Choose Pinyin or Zhuyin (注音) below the current and upcoming text and in Cues. Enable **Original characters** to preserve Traditional Chinese. |
+| **Get Chinese reading support** | Simplified Chinese uses Pinyin; Traditional Chinese keeps the original characters and uses Zhuyin (注音). Reading guides appear below the text and in Cues. |
 | **Rehearse and recover your place** | Click any cue, go back or forward, restart from the beginning, and watch reading progress. Global shortcuts work while another app is active. |
 | **Keep drafts on your Mac** | Import and export text files, resume an automatically saved draft, and use Apple’s local speech models without an API key or subscription. |
 
@@ -132,7 +132,7 @@ Prepare your script and adjust the prompter before recording. This screenshot us
 
 <p><img src="docs/images/cue-view.jpg" width="960" alt="Centerline Cues showing Chinese sentences with tone-marked pinyin: two read cues with check marks, the current cue highlighted, and the Pinyin switch turned on"></p>
 
-Click any sentence to choose your starting point. Reading guides are generated offline and are not part of the text matched against your speech. For a Chinese script, enable **Original characters** to keep Traditional Chinese and select **Zhuyin (注音)** under **Notation**. The **Reading guide** switch applies to the current sentence, upcoming text, and Cues. These preferences are saved on your Mac.
+Click any sentence to choose your starting point. Reading guides are generated offline and are not part of the text matched against your speech. Choose **简体中文** or **繁體中文** from **Samples** or the language badge. Simplified Chinese uses **Pinyin**; Traditional Chinese preserves the original characters and uses **Zhuyin (注音)**. The pronunciation switch applies to the current sentence, upcoming text, and Cues, and is saved on your Mac.
 
 </details>
 

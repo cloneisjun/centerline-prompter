@@ -1,5 +1,17 @@
 # Validation notes
 
+## Chinese variants and automatic pronunciation guides
+
+December 10, 2026:
+
+- Samples and the language badge offer **简体中文** and **繁體中文**. Pasted/imported scripts distinguish the two writing systems. Shared characters and ties default to Simplified and can be corrected with the badge.
+- Simplified maps to Pinyin; Traditional preserves the original text and maps to Zhuyin. Removed the separate Original characters and Notation controls. The guide visibility preference remains saved. Both variants use the existing Mandarin speech model.
+- Passed 47 core checks, including all five sample choices, detection, Traditional preference restoration, and Simplified recognition text following a Traditional document.
+- Passed model/UI checks for sample selection, Undo, pasted text, manual variant persistence, automatic detection, legacy preference migration, unchanged draft text, guide visibility, and language isolation. Inspected the offscreen Traditional editor and overlay images.
+- Passed 60 native layout combinations and 10,980 monotonic animation frames. Release build, signature verification, and bundled-app diagnostics passed for all five choices. Live microphone recognition was not repeated.
+- Regenerated only `photo-booth-demo-zh-tw.gif` from the same Taipei recording at 73.20–83.20 seconds, with the current native overlay, Traditional characters, and Zhuyin. Inspected rendered frames. All four README GIFs decode, loop indefinitely, and retain 800 × 560 pixels, 80 frames, and 10 seconds. English, Japanese, and Simplified GIF bytes are unchanged.
+
+
 ## Traditional Chinese and Zhuyin options
 
 - In **Chinese (Mandarin)**, enable **Original characters** and select **Zhuyin (注音)** under **Notation**. Pinyin remains available; **Reading guide** hides either guide. Existing settings retain Simplified Chinese and Pinyin by default.

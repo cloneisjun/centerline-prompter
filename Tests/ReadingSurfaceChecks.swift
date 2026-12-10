@@ -13,7 +13,7 @@ struct ReadingSurfaceChecks {
         for language in ScriptLanguage.allCases {
             let presentations: [(Bool, ChineseReadingStyle, Bool)] = language == .chinese
                 ? [(false, .pinyin, true), (true, .pinyin, true), (true, .zhuyin, true), (false, .zhuyin, true), (true, .zhuyin, false)]
-                : [(false, .pinyin, false)]
+                : language == .chineseTraditional ? [(true, .zhuyin, true), (true, .zhuyin, false)] : [(false, .pinyin, false)]
             for (preserve, style, guide) in presentations {
                 for width in [360.0, 680.0] {
                     for font in [24.0, 38.0, 64.0] {

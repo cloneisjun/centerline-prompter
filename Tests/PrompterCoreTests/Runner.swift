@@ -57,7 +57,7 @@ struct CoreChecks {
             ("Decimal numbers", suite.testNumbersWithDecimalAreNotSplitAsSentences),
             ("Narrow overlay reflow", suite.testNarrowOverlayReflowsWithoutLosingContent),
             ("Bounded forward search", suite.testLaterMatchingSentenceDoesNotCauseLargeJump),
-            ("Bundled samples in four languages", suite.testSampleScriptsLoadAndFollowInAllFourLanguages),
+            ("Bundled samples in four languages", suite.testSampleScriptsLoadAndFollowInAllLanguageVariants),
             ("Pinyin tones and polyphones", suite.testPinyinIncludesTonesAndContextualPronunciation),
             ("Pinyin does not affect speech tracking", suite.testPinyinIsDisplayOnlyAndSimplifiesChinese),
             ("Pinyin context survives reflow", suite.testNarrowCuesKeepWholeSentencePinyinContext),
@@ -66,7 +66,7 @@ struct CoreChecks {
             ("Original Traditional text and speech matching", suite.testTraditionalTextAndSpeechTrackingWithBothGuides),
             ("Zhuyin context and Unicode alignment during reflow", suite.testZhuyinContextAndGraphemeAlignmentAcrossReflow),
             ("Chinese presentation switches preserve speech context", suite.testChangingChinesePresentationKeepsSpeechContext),
-            ("Simplified Chinese preference migration", suite.testTraditionalLanguagePreferenceMigratesToSimplified),
+            ("Chinese variant preference restoration", suite.testChineseLanguagePreferencesRestoreTheirVariant),
             ("Reading motion waits until halfway, then follows speech", {
                 expectEqual(ReadingMotion.advance(position: 10, start: 10, end: 30), 0)
                 expectEqual(ReadingMotion.advance(position: 20, start: 10, end: 30), 0)

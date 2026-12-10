@@ -22,7 +22,7 @@ final class LocalSpeechSession: @unchecked Sendable {
                         result: @escaping @Sendable (String) -> Void,
                         failure: @escaping @Sendable (Error) -> Void) async throws -> LocalSpeechSession {
         guard SpeechTranscriber.isAvailable,
-              let locale = await SpeechTranscriber.supportedLocale(equivalentTo: Locale(identifier: language.rawValue)) else {
+              let locale = await SpeechTranscriber.supportedLocale(equivalentTo: Locale(identifier: language.speechLocaleIdentifier)) else {
             throw NSError(domain: "CenterlineLocalSpeech", code: 1, userInfo: [NSLocalizedDescriptionKey: "An on-device speech model for this language is not available on this Mac."])
         }
         let transcriber = SpeechTranscriber(locale: locale, transcriptionOptions: [],

@@ -78,3 +78,20 @@ zhǔn bèi hǎo le， wǒ men jì xù wǎng xià shuō。
 
 谢谢大家的时间，我们下次再见。\
 xiè xiè dà jiā de shí jiān， wǒ men xià cì zài jiàn。
+
+## Chinese (Traditional)
+
+[Download the script as TXT](../Sources/PrompterCore/Resources/Samples/zh-TW.txt)
+
+Choose **繁體中文** in Samples. Traditional characters are preserved, with Zhuyin (注音) below the text.
+
+```text
+大家好，很高興見到大家。
+今天，我想分享我的學習計畫。
+每天早上，我會喝水，然後讀書。
+我喜歡用簡單的方法學習新的語言。
+現在，我會放慢速度，把每句話說清楚。
+說到這裡，我想停下來，休息幾秒。
+準備好了，我們繼續往下說。
+謝謝大家的時間，我們下次再見。
+```

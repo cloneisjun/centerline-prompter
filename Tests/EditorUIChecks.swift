@@ -59,7 +59,7 @@ struct EditorUIChecks {
             ("korean", ScriptLanguage.korean.sample, .korean),
             ("japanese", ScriptLanguage.japanese.sample, .japanese),
             ("chinese", ScriptLanguage.chinese.sample, .chinese),
-            ("chinese-traditional", "大家好，歡迎來到我的頻道。今天我們一起練習說中文。", .chinese),
+            ("chinese-traditional", "大家好，歡迎來到我的頻道。今天我們一起練習說中文。", .chineseTraditional),
             ("korean-with-english", "오늘은 iPhone으로 Photo Booth 영상을 찍는 방법을 알려드릴게요.", .korean),
             ("english-with-korean-name", "Hi, I'm 김민수. Today I will show you how I record videos.", .english),
             ("japanese-with-katakana", "今日はコーヒーの淹れ方を紹介します。", .japanese)

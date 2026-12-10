@@ -24,12 +24,6 @@ final class PrompterModel: ObservableObject {
     @Published private(set) var detectedLanguage: ScriptLanguage?
     @Published private(set) var languageOverride: ScriptLanguage?
     @Published var showReadingGuide: Bool { didSet { defaults.set(showReadingGuide, forKey: "showPinyin") } }
-    @Published var preserveChineseCharacters: Bool {
-        didSet { defaults.set(preserveChineseCharacters, forKey: "preserveChineseCharacters"); rebuildPresentation() }
-    }
-    @Published var chineseReadingStyle: ChineseReadingStyle {
-        didSet { defaults.set(chineseReadingStyle.rawValue, forKey: "chineseReadingStyle"); rebuildPresentation() }
-    }
     @Published var fontSize: Double { didSet { defaults.set(fontSize, forKey: "fontSize") } }
     @Published var shade: Double { didSet { defaults.set(shade, forKey: "shade") } }
     @Published var overlayWidth: Double { didSet { defaults.set(overlayWidth, forKey: "overlayWidth") } }
@@ -75,12 +69,7 @@ final class PrompterModel: ObservableObject {
         detectedLanguage = detected
         languageOverride = keepsOverride ? override : nil
         overrideBase = keepsOverride ? base : nil
-        let preserveCharacters = defaults.bool(forKey: "preserveChineseCharacters")
-        let readingStyle = defaults.string(forKey: "chineseReadingStyle").flatMap(ChineseReadingStyle.init(rawValue:)) ?? .pinyin
-        preserveChineseCharacters = preserveCharacters
-        chineseReadingStyle = readingStyle
-        let initialDocument = ScriptDocument(text, language: language,
-                                             preserveChineseCharacters: preserveCharacters, chineseReadingStyle: readingStyle)
+        let initialDocument = ScriptDocument(text, language: language)
         document = initialDocument
         follower = SpeechFollower(document: initialDocument)
         fontSize = min(64, max(24, defaults.object(forKey: "fontSize") as? Double ?? 38))
@@ -110,7 +99,7 @@ final class PrompterModel: ObservableObject {
     var nextCue: ScriptCue? { document.cues.indices.contains(currentIndex + 1) ? document.cues[currentIndex + 1] : nil }
     var isFinished: Bool { !document.characters.isEmpty && position >= document.characters.count }
     var progress: Double { document.characters.isEmpty ? 0 : Double(position) / Double(document.characters.count) }
-    var displaysReadingGuide: Bool { language == .chinese && showReadingGuide }
+    var displaysReadingGuide: Bool { language.isChinese && showReadingGuide }
     var isLanguageAutomatic: Bool { languageOverride == nil }
 
     /// Rough speaking time at a relaxed on-camera pace.
@@ -120,7 +109,7 @@ final class PrompterModel: ObservableObject {
         case .english: perMinute = 700  // letters, about 150 words
         case .korean: perMinute = 280
         case .japanese: perMinute = 330
-        case .chinese: perMinute = 230
+        case .chinese, .chineseTraditional: perMinute = 230
         }
         return Int((Double(document.characters.count) / perMinute * 60).rounded())
     }
@@ -154,8 +143,7 @@ final class PrompterModel: ObservableObject {
         let visualWidth = max(16, Int((width - 60) / fontSize * (displaysReadingGuide ? 3.5 : 5)))
         guard visualWidth != lastVisualWidth else { return }
         lastVisualWidth = visualWidth
-        document = ScriptDocument(String(script.prefix(50_000)), visualWidth: visualWidth, language: language,
-                                  preserveChineseCharacters: preserveChineseCharacters, chineseReadingStyle: chineseReadingStyle)
+        document = ScriptDocument(String(script.prefix(50_000)), visualWidth: visualWidth, language: language)
         follower.updateDocumentLayout(document)
     }
     func setOverlay(_ visible: Bool) {
@@ -296,16 +284,9 @@ final class PrompterModel: ObservableObject {
         defaults.set(overrideBase?.rawValue, forKey: "languageOverrideBase")
     }
 
-    private func rebuildPresentation() {
-        document = ScriptDocument(String(script.prefix(50_000)), visualWidth: lastVisualWidth, language: language,
-                                  preserveChineseCharacters: preserveChineseCharacters, chineseReadingStyle: chineseReadingStyle)
-        follower.updateDocumentLayout(document)
-    }
-
     private func rebuild(message: String) {
         speech.stop(message: message, phase: .ready)
-        document = ScriptDocument(String(script.prefix(50_000)), visualWidth: lastVisualWidth, language: language,
-                                  preserveChineseCharacters: preserveChineseCharacters, chineseReadingStyle: chineseReadingStyle)
+        document = ScriptDocument(String(script.prefix(50_000)), visualWidth: lastVisualWidth, language: language)
         follower = SpeechFollower(document: document)
         position = 0
         if script.count > 50_000, notice?.message.hasPrefix("Only the first") != true {

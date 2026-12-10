@@ -252,8 +252,8 @@ final class SpeechFollowerTests {
         expectEqual(follower.position, 0)
     }
 
-    func testSampleScriptsLoadAndFollowInAllFourLanguages() {
-        expectEqual(ScriptLanguage.allCases.count, 4)
+    func testSampleScriptsLoadAndFollowInAllLanguageVariants() {
+        expectEqual(ScriptLanguage.allCases.count, 5)
         for language in ScriptLanguage.allCases {
             expectGreater(language.sample.count, 80, language.rawValue)
             let document = ScriptDocument(language.sample, language: language)
@@ -357,10 +357,16 @@ final class SpeechFollowerTests {
         expectTrue(japanese.cues.allSatisfy { $0.reading == nil })
     }
 
-    func testTraditionalLanguagePreferenceMigratesToSimplified() {
-        expectEqual(ScriptLanguage.restoring("zh-TW"), .chinese)
+    func testChineseLanguagePreferencesRestoreTheirVariant() {
+        expectEqual(ScriptLanguage.restoring("zh-TW"), .chineseTraditional)
         expectEqual(ScriptLanguage.restoring("zh-CN"), .chinese)
         expectEqual(ScriptLanguage.restoring("en-US"), .english)
         expectEqual(ScriptLanguage.restoring(nil), .english)
+        let traditional = ScriptDocument("歡迎大家。這是我們的學習時間。", language: .chineseTraditional)
+        expectTrue(traditional.cues[1].text.contains("學習"))
+        expectTrue(traditional.cues[0].reading?.contains("ㄏㄨㄢ") == true)
+        var follower = SpeechFollower(document: traditional)
+        follower.consume("欢迎大家这是我们的学习时间")
+        expectEqual(follower.position, traditional.characters.count)
     }
 }

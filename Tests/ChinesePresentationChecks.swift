@@ -24,27 +24,42 @@ struct ChinesePresentationChecks {
         try text.write(to: draft, atomically: true, encoding: .utf8)
         let model = PrompterModel(storage: storage, defaults: defaults)
         require(!model.showReadingGuide, "Legacy hidden-pinyin preference was lost")
-        require(!model.preserveChineseCharacters && model.chineseReadingStyle == .pinyin, "Default behavior changed")
+        require(model.language == .chineseTraditional, "Traditional draft was not detected")
+        require(model.language.readingStyle == .zhuyin, "Traditional did not map to Zhuyin")
         model.showReadingGuide = true
         model.seek(index: 1)
         let position = model.position
-        model.preserveChineseCharacters = true
-        model.chineseReadingStyle = .zhuyin
-        require(model.position == position, "Display setting reset reading progress")
         model.reflow(width: 360)
         require(model.position == position, "Reflow reset reading progress")
         require(model.document.cues.map(\.text).joined().contains("創辦人"), "Original characters were lost")
         require(model.document.cues.allSatisfy { $0.reading?.unicodeScalars.contains { (0x3100...0x312F).contains($0.value) } == true }, "Missing Zhuyin")
-        require(try String(contentsOf: draft, encoding: .utf8) == text, "Display setting modified the saved draft")
+        require(try String(contentsOf: draft, encoding: .utf8) == text, "Presentation modified the saved draft")
         let restored = PrompterModel(storage: storage, defaults: defaults)
-        require(restored.preserveChineseCharacters && restored.chineseReadingStyle == .zhuyin && restored.showReadingGuide, "Preferences did not restore")
+        require(restored.language == .chineseTraditional && restored.showReadingGuide, "Preferences did not restore")
         require(restored.document.cues[0].reading?.contains("Clone") == true, "Latin name was transliterated")
-        restored.chineseReadingStyle = .pinyin
-        require(restored.document.cues[0].reading?.contains("dà jiā hǎo") == true, "Pinyin switch did not update cues")
-        restored.chineseReadingStyle = .zhuyin
+        restored.chooseLanguage(.chinese)
+        require(restored.document.cues[0].reading?.contains("dà jiā hǎo") == true, "Simplified switch did not map to Pinyin")
+        require(restored.document.cues[0].text.contains("创办人"), "Simplified choice did not simplify display")
+        require(PrompterModel(storage: storage, defaults: defaults).language == .chinese, "Manual variant did not persist")
+        restored.chooseLanguage(nil)
+        require(restored.language == .chineseTraditional, "Automatic detection did not restore Traditional")
         restored.chooseLanguage(.japanese)
         require(!restored.displaysReadingGuide && restored.document.cues.allSatisfy { $0.reading == nil }, "Chinese guides leaked into Japanese")
-        restored.chooseLanguage(.chinese)
+        restored.chooseLanguage(.chineseTraditional)
+        restored.loadSample(.chinese)
+        require(restored.language == .chinese && restored.language.readingStyle == .pinyin, "Simplified sample failed")
+        restored.loadSample(.chineseTraditional)
+        require(restored.language == .chineseTraditional && restored.document.cues[0].text.contains("高興"), "Traditional sample failed")
+        restored.notice?.action?()
+        require(restored.language == .chinese, "Undo did not restore Simplified")
+        restored.script = text
+        require(restored.language == .chineseTraditional, "Pasting Traditional failed")
+        // Old independent notation settings must not override the language mapping.
+        defaults.set("pinyin", forKey: "chineseReadingStyle")
+        defaults.set(false, forKey: "preserveChineseCharacters")
+        let migrated = PrompterModel(storage: storage, defaults: defaults)
+        require(migrated.document.cues[0].text.contains("創辦人") && migrated.document.cues[0].reading?.contains("ㄉㄚˋ") == true, "Legacy settings overrode Traditional mapping")
+        require(ScriptLanguage.chinese.speechLocaleIdentifier == ScriptLanguage.chineseTraditional.speechLocaleIdentifier, "Variants should share Mandarin recognition")
         restored.editorMode = .cues
 
         let output = URL(fileURLWithPath: CommandLine.arguments[1], isDirectory: true)

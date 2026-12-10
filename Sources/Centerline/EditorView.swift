@@ -382,15 +382,11 @@ struct EditorView: View {
             VStack(alignment: .leading, spacing: 10) {
                 Toggle(isOn: $model.showNext) { Label("Next sentence", systemImage: "text.line.last.and.arrowtriangle.forward") }
                     .help("Show the upcoming sentence below the current one")
-                if model.language == .chinese {
-                    Toggle(isOn: $model.preserveChineseCharacters) { Label("Original characters", systemImage: "character") }
-                        .help("Keep Traditional Chinese as entered instead of converting it to Simplified Chinese")
-                    Toggle(isOn: $model.showReadingGuide) { Label("Reading guide", systemImage: "character.phonetic") }
-                        .help("Show Pinyin or Zhuyin below Chinese text, including in Cues")
-                    Picker("Notation", selection: $model.chineseReadingStyle) {
-                        ForEach(ChineseReadingStyle.allCases) { style in Text(style.title).tag(style) }
+                if model.language.isChinese {
+                    Toggle(isOn: $model.showReadingGuide) {
+                        Label(model.language.readingStyle.title, systemImage: "character.phonetic")
                     }
-                    .help("Choose Pinyin or Zhuyin (注音) pronunciation guides")
+                    .help("Show pronunciation below the text and in Cues: Pinyin for Simplified Chinese, Zhuyin for Traditional Chinese")
                 }
             }
             .toggleStyle(PillSwitchStyle())

@@ -1,14 +1,15 @@
 import Foundation
 
 public enum ScriptLanguage: String, CaseIterable, Codable, Identifiable {
-    case english = "en-US", korean = "ko-KR", japanese = "ja-JP", chinese = "zh-CN"
+    case english = "en-US", korean = "ko-KR", japanese = "ja-JP", chinese = "zh-CN", chineseTraditional = "zh-TW"
     public var id: String { rawValue }
     public var title: String {
         switch self {
         case .korean: return "Korean"
         case .japanese: return "Japanese"
         case .english: return "English"
-        case .chinese: return "Chinese (Mandarin)"
+        case .chinese: return "Chinese (Simplified)"
+        case .chineseTraditional: return "Chinese (Traditional)"
         }
     }
     /// A character from the language's own writing system, used as its badge.
@@ -17,7 +18,7 @@ public enum ScriptLanguage: String, CaseIterable, Codable, Identifiable {
         case .english: return "A"
         case .korean: return "가"
         case .japanese: return "あ"
-        case .chinese: return "中"
+        case .chinese, .chineseTraditional: return "中"
         }
     }
     public var nativeName: String {
@@ -25,16 +26,21 @@ public enum ScriptLanguage: String, CaseIterable, Codable, Identifiable {
         case .english: return "English"
         case .korean: return "한국어"
         case .japanese: return "日本語"
-        case .chinese: return "中文"
+        case .chinese: return "简体中文"
+        case .chineseTraditional: return "繁體中文"
         }
     }
+    public var isChinese: Bool { self == .chinese || self == .chineseTraditional }
+    public var readingStyle: ChineseReadingStyle { self == .chineseTraditional ? .zhuyin : .pinyin }
+    /// Both writing systems use the same Mandarin recognition model.
+    public var speechLocaleIdentifier: String { isChinese ? "zh-CN" : rawValue }
+
     public var sample: String {
         guard let url = PrompterResources.url(named: rawValue, extension: "txt", folder: "Samples"),
               let text = try? String(contentsOf: url, encoding: .utf8) else { return "" }
         return text.trimmingCharacters(in: .whitespacesAndNewlines)
     }
     public static func restoring(_ identifier: String?) -> ScriptLanguage {
-        if identifier == "zh-TW" { return .chinese }
         return identifier.flatMap(Self.init(rawValue:)) ?? .english
     }
 }
@@ -74,10 +80,12 @@ public struct ScriptDocument {
     public let characters: [Character]
 
     public init(_ text: String, visualWidth: Int = 78, language: ScriptLanguage? = nil,
-                preserveChineseCharacters: Bool = false, chineseReadingStyle: ChineseReadingStyle = .pinyin) {
+                preserveChineseCharacters: Bool? = nil, chineseReadingStyle: ChineseReadingStyle? = nil) {
+        let preserveChineseCharacters = preserveChineseCharacters ?? (language == .chineseTraditional)
+        let chineseReadingStyle = chineseReadingStyle ?? language?.readingStyle ?? .pinyin
         var parts: [String] = []
         var buffer = ""
-        let source = language == .chinese && !preserveChineseCharacters ? ChineseReading.simplified(text) : text
+        let source = language?.isChinese == true && !preserveChineseCharacters ? ChineseReading.simplified(text) : text
         let chars = Array(source)
         for (index, char) in chars.enumerated() {
             if char == "\n" {
@@ -99,7 +107,7 @@ public struct ScriptDocument {
             var remaining = part.trimmingCharacters(in: .whitespacesAndNewlines)
             // Resolve polyphonic characters before wrapping so a narrow overlay
             // does not change the reading of a word split across two cues.
-            let readings = language == .chinese ? ChineseReading.syllables(for: remaining, style: chineseReadingStyle) : nil
+            let readings = language?.isChinese == true ? ChineseReading.syllables(for: remaining, style: chineseReadingStyle) : nil
             var sourceOffset = 0
             while !remaining.isEmpty {
                 let count = TextBreaks.balancedPrefix(in: remaining, visualWidth: visualWidth)
@@ -110,7 +118,7 @@ public struct ScriptDocument {
                     if let readings {
                         reading = ChineseReading.format(Array(readings.dropFirst(sourceOffset).prefix(chunk.count)), source: chunk)
                     } else {
-                        reading = language == .chinese ? ChineseReading.reading(for: chunk, style: chineseReadingStyle) : nil
+                        reading = language?.isChinese == true ? ChineseReading.reading(for: chunk, style: chineseReadingStyle) : nil
                     }
                     chunks.append((chunk, reading, readings.map { Array($0.dropFirst(sourceOffset).prefix(chunk.count)) }))
                 }
