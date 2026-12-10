@@ -3,15 +3,15 @@ import AppKit
 let destination = CommandLine.arguments[1]
 let image = NSImage(size: NSSize(width: 1024, height: 1024))
 image.lockFocus()
-NSColor(calibratedRed: 0.94, green: 0.92, blue: 0.86, alpha: 1).setFill()
+NSColor(calibratedRed: 0.95, green: 0.955, blue: 0.965, alpha: 1).setFill()
 NSBezierPath(roundedRect: NSRect(x: 66, y: 66, width: 892, height: 892), xRadius: 200, yRadius: 200).fill()
-NSColor(calibratedRed: 0.12, green: 0.16, blue: 0.16, alpha: 1).setFill()
+NSColor(calibratedRed: 0.11, green: 0.13, blue: 0.16, alpha: 1).setFill()
 NSBezierPath(roundedRect: NSRect(x: 174, y: 220, width: 676, height: 584), xRadius: 110, yRadius: 110).fill()
 for (y, width, alpha) in [(650.0, 330.0, 0.32), (500.0, 470.0, 1.0), (350.0, 330.0, 0.32)] {
     NSColor(calibratedWhite: 1, alpha: alpha).setFill()
     NSBezierPath(roundedRect: NSRect(x: (1024 - width) / 2, y: y, width: width, height: 44), xRadius: 22, yRadius: 22).fill()
 }
-NSColor(calibratedRed: 0.83, green: 0.39, blue: 0.23, alpha: 1).setFill()
+NSColor(srgbRed: 0, green: 0.533, blue: 1, alpha: 1).setFill()
 NSBezierPath(ovalIn: NSRect(x: 480, y: 846, width: 64, height: 64)).fill()
 image.unlockFocus()
 let folder = URL(fileURLWithPath: destination).deletingLastPathComponent().appendingPathComponent("AppIcon.iconset")

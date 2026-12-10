@@ -2,9 +2,10 @@ import SwiftUI
 import PrompterCore
 
 enum Palette {
-    static let ink = Color(red: 0.16, green: 0.18, blue: 0.18)
-    static let paper = Color(red: 0.97, green: 0.96, blue: 0.93)
-    static let accent = Color(red: 0.72, green: 0.30, blue: 0.17)
+    static let ink = Color(red: 0.11, green: 0.12, blue: 0.14)
+    static let paper = Color(red: 0.965, green: 0.969, blue: 0.976)
+    /// Clone blue, #0088FF.
+    static let accent = Color(red: 0, green: 0.533, blue: 1)
     static let positive = Color(red: 0.25, green: 0.56, blue: 0.33)
     static let caution = Color(red: 0.86, green: 0.53, blue: 0.10)
 }

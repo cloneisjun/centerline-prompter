@@ -48,6 +48,7 @@ There is no Language pop-up any more. When you type, paste, import, or load a sa
 11. **Speech panel**: a microphone or muted-microphone icon next to the level meter, and the recognized text in a bubble with an ear icon.
 12. **Placement status**: a green check when centered on Photo Booth; an orange mark and an **Open** button when Photo Booth is closed; a hand while placing freely.
 13. **Shortcut conflicts**: a warning icon on the affected shortcut, with dimmed keycaps.
+14. **Accent color**: Clone blue (`#0088FF`) on a neutral background replaces the terracotta accent and cream background, in the app and its icon. Amber still marks warnings, and green marks listening and success.
 
 ## Messages shortened
 
