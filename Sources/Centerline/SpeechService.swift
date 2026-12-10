@@ -6,9 +6,15 @@ import OSLog
 
 @MainActor
 final class SpeechService: ObservableObject {
+    /// What the editor and overlay show as an icon, so the state reads at a glance.
+    enum Phase: Equatable { case ready, preparing, listening, recovering, paused, finished, failed }
+
     @Published private(set) var isListening = false
     @Published private(set) var isStarting = false
-    @Published private(set) var status = "Prepare your script"
+    @Published private(set) var phase = Phase.ready
+    @Published private(set) var status = "Ready to read"
+    /// Download progress of a language model during first-time setup.
+    @Published private(set) var setupProgress: Double?
     @Published private(set) var transcript = ""
     @Published private(set) var level: Double = 0
     @Published private(set) var route = "On-device · Offline"
@@ -35,31 +41,27 @@ final class SpeechService: ObservableObject {
     private var fileMode = false
     private let logger = Logger(subsystem: "dev.hyeongjun.centerline", category: "speech")
 
-    func capability(for language: ScriptLanguage) -> String {
-        "\(language.title) · Apple on-device model · Continuous offline recognition"
-    }
-
     func start(language: ScriptLanguage, context: [String]) async {
         guard !isListening, !isStarting else { return }
         generation = UUID()
         let token = generation
         self.language = language; self.context = context
         isStarting = true; fileMode = false; failures = 0
-        status = "Checking microphone permission…"
+        actionRequired = nil
+        phase = .preparing
+        status = "Checking microphone access…"
         let microphone = await AVCaptureDevice.requestAccess(for: .audio)
         guard token == generation else { return }
-        guard microphone else {
-            isStarting = false
-            status = "Microphone permission is required. Enable it in System Settings → Privacy & Security → Microphone."
-            return
-        }
+        guard microphone else { fail(.microphoneDenied); return }
         do {
             try await prepareRecognition(token: token)
             guard token == generation else { return }
             isListening = true
             try connectMicrophone()
             isStarting = false
-            status = "Listening · Continuous on-device recognition"
+            setupProgress = nil
+            phase = .listening
+            status = "Listening"
             let observer = NotificationCenter.default.addObserver(forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main) { [weak self] _ in
                 Task { @MainActor in
                     guard let self, self.isListening, self.generation == token else { return }
@@ -70,7 +72,8 @@ final class SpeechService: ObservableObject {
             startMonitor()
         } catch {
             guard token == generation else { return }
-            stop(message: "Could not prepare on-device speech recognition: \(error.localizedDescription)")
+            if let action = SpeechFailure.requiringUserAction(error) { fail(action); return }
+            stop(message: "Speech recognition could not start: \(error.localizedDescription)", phase: .failed)
         }
     }
 
@@ -79,10 +82,11 @@ final class SpeechService: ObservableObject {
         let identifier = recognitionID
         localSession?.cancel(); localSession = nil
         let session = try await LocalSpeechSession.prepare(language: language, context: context,
-            status: { [weak self] message in
+            status: { [weak self] message, progress in
                 Task { @MainActor in
                     guard let self, self.generation == token, self.recognitionID == identifier else { return }
                     self.status = message
+                    self.setupProgress = progress
                 }
             }, result: { [weak self] text in
                 Task { @MainActor in
@@ -91,13 +95,15 @@ final class SpeechService: ObservableObject {
                     self.voicedDuration = 0
                     self.failures = 0
                     self.transcript = text
-                    self.status = "Listening · Continuous on-device recognition"
+                    self.phase = .listening
+                    self.status = "Listening"
                     self.onTranscript?(text)
                 }
             }, failure: { [weak self] error in
                 Task { @MainActor in
                     guard let self, self.generation == token, self.recognitionID == identifier, self.isListening else { return }
                     self.logger.error("Local analyzer failed: \(error.localizedDescription, privacy: .public)")
+                    if let action = SpeechFailure.requiringUserAction(error) { self.fail(action); return }
                     self.recoverRecognition()
                 }
             })
@@ -158,8 +164,8 @@ final class SpeechService: ObservableObject {
 
     private func reconnectMicrophone() {
         guard isListening, !fileMode else { return }
-        do { try connectMicrophone(); status = "Microphone reconnected · Keep reading" }
-        catch { status = "Reconnecting the microphone… Please check your input device." }
+        do { try connectMicrophone(); phase = .listening; status = "Microphone reconnected" }
+        catch { phase = .recovering; status = "Reconnecting the microphone…" }
     }
 
     private func recoverRecognition() {
@@ -170,7 +176,8 @@ final class SpeechService: ObservableObject {
         failures += 1
         let delay = min(2, 0.2 * Double(failures))
         let token = generation
-        status = "Recovering on-device recognition · Your reading position is saved"
+        phase = .recovering
+        status = "Reconnecting recognition · Your place is kept"
         retryTask = Task { [weak self] in
             try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
             guard !Task.isCancelled, let self, self.generation == token, self.isListening else { return }
@@ -178,7 +185,8 @@ final class SpeechService: ObservableObject {
                 try await self.prepareRecognition(token: token)
                 guard self.generation == token else { return }
                 self.retryTask = nil
-                self.status = "On-device recognition restored · Keep reading"
+                self.phase = .listening
+                self.status = "Listening · Recognition restored"
             } catch {
                 guard self.generation == token else { return }
                 self.retryTask = nil
@@ -195,7 +203,7 @@ final class SpeechService: ObservableObject {
         isStarting = true; fileMode = true; failures = 0
         let file = try AVAudioFile(forReading: url)
         try await prepareRecognition(token: token)
-        isStarting = false; isListening = true
+        isStarting = false; isListening = true; phase = .listening
         let relay = self.relay
         fileTask = Task { [weak self] in
             do {
@@ -225,7 +233,7 @@ final class SpeechService: ObservableObject {
         if isListening { relay.clear(); relay.hold(); recoverRecognition() } else { onBoundary?() }
     }
 
-    func stop(message: String = "Paused · Resume from here") {
+    func stop(message: String = "Paused", phase: Phase = .paused) {
         generation = UUID(); recognitionID = UUID()
         retryTask?.cancel(); retryTask = nil
         fileTask?.cancel(); fileTask = nil
@@ -237,7 +245,15 @@ final class SpeechService: ObservableObject {
         relay.clear()
         localSession?.cancel(); localSession = nil
         isListening = false; isStarting = false; level = 0
+        setupProgress = nil
         actionRequired = nil
+        self.phase = phase
         status = message
+    }
+
+    /// Stops and keeps a one-click fix visible instead of retrying in a loop.
+    private func fail(_ action: SpeechFailure) {
+        stop(message: action.message, phase: .failed)
+        actionRequired = action
     }
 }

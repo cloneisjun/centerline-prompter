@@ -1,0 +1,66 @@
+import SwiftUI
+import PrompterCore
+
+enum Palette {
+    static let ink = Color(red: 0.16, green: 0.18, blue: 0.18)
+    static let paper = Color(red: 0.97, green: 0.96, blue: 0.93)
+    static let accent = Color(red: 0.72, green: 0.30, blue: 0.17)
+    static let positive = Color(red: 0.25, green: 0.56, blue: 0.33)
+    static let caution = Color(red: 0.86, green: 0.53, blue: 0.10)
+}
+
+/// One icon per speech state, shared by the editor and the overlay.
+struct SpeechStateIcon: View {
+    let phase: SpeechService.Phase
+    var tint = Palette.accent
+    var size: CGFloat = 13
+
+    var body: some View {
+        Group {
+            switch phase {
+            case .ready: Image(systemName: "mic").foregroundStyle(.secondary)
+            case .preparing: ProgressView().controlSize(.small).scaleEffect(size / 16)
+            case .listening:
+                Image(systemName: "waveform").foregroundStyle(tint)
+                    .symbolEffect(.variableColor.iterative, isActive: true)
+            case .recovering:
+                Image(systemName: "arrow.triangle.2.circlepath").foregroundStyle(Palette.caution)
+                    .symbolEffect(.rotate, isActive: true)
+            case .paused: Image(systemName: "pause.circle.fill").foregroundStyle(.secondary)
+            case .finished: Image(systemName: "checkmark.circle.fill").foregroundStyle(Palette.positive)
+            case .failed: Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Palette.caution)
+            }
+        }
+        .font(.system(size: size, weight: .semibold))
+        .frame(width: size + 6, height: size + 6)
+        .accessibilityLabel(phase.accessibilityLabel)
+    }
+}
+
+extension SpeechService.Phase {
+    var accessibilityLabel: String {
+        switch self {
+        case .ready: return "Ready"
+        case .preparing: return "Preparing"
+        case .listening: return "Listening"
+        case .recovering: return "Reconnecting"
+        case .paused: return "Paused"
+        case .finished: return "Finished"
+        case .failed: return "Needs attention"
+        }
+    }
+}
+
+/// A character from the script's own writing system, e.g. 가 for Korean.
+struct LanguageGlyph: View {
+    let language: ScriptLanguage
+    var size: CGFloat = 24
+
+    var body: some View {
+        Text(language.glyph)
+            .font(.system(size: size * 0.55, weight: .bold))
+            .foregroundStyle(Palette.accent)
+            .frame(width: size, height: size)
+            .background(Palette.accent.opacity(0.13), in: RoundedRectangle(cornerRadius: size * 0.27))
+    }
+}

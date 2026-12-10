@@ -11,6 +11,23 @@ public enum ScriptLanguage: String, CaseIterable, Codable, Identifiable {
         case .chinese: return "Chinese (Simplified)"
         }
     }
+    /// A character from the language's own writing system, used as its badge.
+    public var glyph: String {
+        switch self {
+        case .english: return "A"
+        case .korean: return "가"
+        case .japanese: return "あ"
+        case .chinese: return "中"
+        }
+    }
+    public var nativeName: String {
+        switch self {
+        case .english: return "English"
+        case .korean: return "한국어"
+        case .japanese: return "日本語"
+        case .chinese: return "简体中文"
+        }
+    }
     public var sample: String {
         guard let url = PrompterResources.url(named: rawValue, extension: "txt", folder: "Samples"),
               let text = try? String(contentsOf: url, encoding: .utf8) else { return "" }

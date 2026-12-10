@@ -25,7 +25,11 @@ func expectTrue(_ condition: Bool, file: StaticString = #filePath, line: UInt = 
 struct CoreChecks {
     static func main() {
         let suite = SpeechFollowerTests()
+        let detection = LanguageDetectionTests()
         let tests: [(String, () -> Void)] = [
+            ("Samples detect their own language", detection.testBundledSamplesDetectTheirOwnLanguage),
+            ("Short and mixed scripts follow the dominant language", detection.testShortAndMixedScriptsFollowTheDominantLanguage),
+            ("Scripts without letters keep the current language", detection.testScriptsWithoutLettersKeepTheCurrentChoice),
             ("Single-character scripts ignore unrelated long speech", suite.testSingleCharacterScriptIgnoresUnrelatedLongSpeech),
             ("Recover after noisy Japanese words and omissions", suite.testNoisyPrefixAndSkippedPhraseCanRecover),
             ("Recovery rejects replayed repeated sentences", suite.testRecoveryCannotAdvanceReplayedRepeatedSentence),
@@ -104,6 +108,10 @@ struct CoreChecks {
                               NSError(domain: "kAFAssistantErrorDomain", code: 1101)] {
                     expectEqual(SpeechFailure.requiringUserAction(error), nil)
                 }
+            }),
+            ("Each required action opens its own settings pane", {
+                expectNotEqual(SpeechFailure.dictationDisabled.settingsURL, SpeechFailure.microphoneDenied.settingsURL)
+                expectTrue(SpeechFailure.microphoneDenied.settingsURL.absoluteString.contains("Privacy_Microphone"))
             })
         ]
         for (name, run) in tests {

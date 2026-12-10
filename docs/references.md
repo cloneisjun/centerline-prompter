@@ -8,7 +8,7 @@ The original research was conducted on November 30, 2026, using GitHub READMEs a
 | [Notchy](https://github.com/lucianodiisouza/notchy-desktop-macos), MIT | SwiftUI and AppKit, notch prompter, separate volume-driven scrolling and word-tracking modes | Illustrates the difference between scrolling when sound is detected and tracking the actual script position |
 | [PromptPad](https://github.com/Yukk1No/promptpad), MIT | iOS/Android, four-language support documented in its README, speech-to-script matching | Highlights language-specific spacing and recognition-error handling; not a macOS overlay app |
 
-Centerline is an independent Swift implementation focused on Photo Booth positioning, click-through controls, and four selectable script languages. Its interface is now English. Source files from the projects above are not included; their feature descriptions informed the design.
+Centerline is an independent Swift implementation focused on Photo Booth positioning, click-through controls, and four automatically detected script languages. Its interface is now English. Source files from the projects above are not included; their feature descriptions informed the design.
 
 ## Pinyin conversion
 

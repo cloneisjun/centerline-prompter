@@ -74,8 +74,6 @@ final class OverlayController {
             : min(540, model.fontSize * 6 + (model.showNext ? 170 : 65))
         let size = NSSize(width: max(300, width), height: min(height, available.height - 32))
         model.reflow(width: size.width)
-        let placement = !model.followPhotoBooth ? "Manual Placement" : target != nil ? "Photo Booth Center" : "Screen Center · Open Photo Booth to Follow"
-        if model.placement != placement { model.placement = placement }
         let shouldMove = forceCenter || model.followPhotoBooth || size != lastSize
         guard shouldMove else { return }
         var center = NSPoint(x: panel.frame.midX, y: panel.frame.midY)
@@ -115,17 +113,21 @@ final class OverlayController {
     }
 }
 
-private struct OverlayTransport: View {
+struct OverlayTransport: View {
     @ObservedObject var model: PrompterModel
 
     private var title: String {
         model.speech.isStarting ? "Cancel Setup" : model.speech.isListening ? "Pause" : model.isFinished ? "Restart" : "Start Reading"
     }
 
+    private var icon: String {
+        model.speech.isStarting ? "xmark" : model.speech.isListening ? "pause.fill" : model.isFinished ? "arrow.counterclockwise" : "play.fill"
+    }
+
     var body: some View {
         Button(action: model.toggleListening) {
             HStack(spacing: 8) {
-                Image(systemName: model.speech.isStarting ? "xmark" : model.speech.isListening ? "pause.fill" : "play.fill")
+                Image(systemName: icon)
                     .foregroundStyle(model.speech.isListening ? Color(red: 0.7, green: 0.85, blue: 0.65) : .white)
                 Text(title)
             }
@@ -155,13 +157,32 @@ struct OverlayView: View {
                                    fontSize: model.fontSize, showPinyin: model.displaysPinyin,
                                    showNext: model.showNext)
                 } else {
-                    Text("Paste your script to begin").foregroundStyle(.white).font(.title2)
+                    VStack(spacing: 10) {
+                        Image(systemName: "text.page").font(.system(size: 34, weight: .light))
+                        Text("Paste your script to begin").font(.title2)
+                    }.foregroundStyle(.white)
                 }
+                // The top band stays clear of the reading text, so status never covers a line.
                 VStack {
-                    HStack(spacing: 7) {
+                    HStack(spacing: 9) {
                         Spacer()
+                        if !model.clickThrough {
+                            Image(systemName: "arrow.up.and.down.and.arrow.left.and.right")
+                                .font(.system(size: 12, weight: .semibold)).foregroundStyle(.white.opacity(0.85))
+                                .accessibilityLabel("Unlocked, drag to move")
+                        }
+                        if model.speech.phase != .ready && model.speech.phase != .paused {
+                            SpeechStateIcon(phase: model.speech.phase, tint: Color(red: 0.7, green: 0.85, blue: 0.65), size: 12)
+                        }
+                        ZStack(alignment: .leading) {
+                            Capsule().fill(.white.opacity(0.2))
+                            Capsule().fill(.white.opacity(0.8)).frame(width: 64 * model.progress)
+                        }
+                        .frame(width: 64, height: 4)
+                        .animation(.easeOut(duration: 0.3), value: model.progress)
                         Text("\(model.document.cues.isEmpty ? 0 : model.currentIndex + 1) / \(model.document.cues.count)")
-                    }.font(.system(size: 11, weight: .medium, design: .monospaced)).foregroundStyle(.white.opacity(0.7))
+                            .font(.system(size: 11, weight: .medium, design: .monospaced)).foregroundStyle(.white.opacity(0.7))
+                    }
                     Spacer()
                 }.padding(17)
                 if !model.clickThrough {

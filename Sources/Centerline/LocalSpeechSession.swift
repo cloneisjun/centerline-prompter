@@ -18,7 +18,7 @@ final class LocalSpeechSession: @unchecked Sendable {
     }
 
     static func prepare(language: ScriptLanguage, context: [String],
-                        status: @escaping @Sendable (String) -> Void,
+                        status: @escaping @Sendable (String, Double?) -> Void,
                         result: @escaping @Sendable (String) -> Void,
                         failure: @escaping @Sendable (Error) -> Void) async throws -> LocalSpeechSession {
         guard SpeechTranscriber.isAvailable,
@@ -28,10 +28,9 @@ final class LocalSpeechSession: @unchecked Sendable {
         let transcriber = SpeechTranscriber(locale: locale, transcriptionOptions: [],
                                              reportingOptions: [.volatileResults, .fastResults], attributeOptions: [])
         if let installation = try await AssetInventory.assetInstallationRequest(supporting: [transcriber]) {
-            status("\(language.title) on-device speech model is downloading…")
             let progressTask = Task {
                 while !Task.isCancelled {
-                    status("\(language.title) model setup · \(Int(installation.progress.fractionCompleted * 100))%")
+                    status("Downloading the \(language.title) speech model", installation.progress.fractionCompleted)
                     try? await Task.sleep(nanoseconds: 500_000_000)
                 }
             }
@@ -39,7 +38,7 @@ final class LocalSpeechSession: @unchecked Sendable {
             try await installation.downloadAndInstall()
         }
         try Task.checkCancellation()
-        status("Preparing the on-device speech model…")
+        status("Preparing speech recognition…", nil)
         guard let format = await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: [transcriber]) else {
             throw NSError(domain: "CenterlineLocalSpeech", code: 2, userInfo: [NSLocalizedDescriptionKey: "Could not prepare the audio input format."])
         }

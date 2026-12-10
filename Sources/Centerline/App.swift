@@ -1,5 +1,6 @@
 import AppKit
 import Carbon
+import Combine
 import Speech
 import SwiftUI
 import PrompterCore
@@ -10,13 +11,15 @@ struct CenterlineMain {
         if CommandLine.arguments.contains("--diagnose") {
             print("pinyin: bundledEngine=\(ChineseReading.isAvailable) sample=\(ChineseReading.pinyin(for: "你好，世界。") ?? "MISSING")")
             print("samples: \(ScriptLanguage.allCases.map { "\($0.rawValue)=\($0.sample.count)" }.joined(separator: " "))")
+            print("detected: \(ScriptLanguage.allCases.map { "\($0.rawValue)=\(ScriptLanguage.detect(in: $0.sample)?.rawValue ?? "none")" }.joined(separator: " "))")
             Task {
                 let installed = await SpeechTranscriber.installedLocales
                 for language in ScriptLanguage.allCases {
                     let locale = await SpeechTranscriber.supportedLocale(equivalentTo: Locale(identifier: language.rawValue))
                     print("\(language.rawValue): localSupported=\(locale != nil) installed=\(locale.map { installed.contains($0) } ?? false) serverFallback=false")
                 }
-                exit(ChineseReading.isAvailable && !ScriptLanguage.allCases.contains(where: { $0.sample.isEmpty }) ? 0 : 1)
+                let samplesDetected = ScriptLanguage.allCases.allSatisfy { ScriptLanguage.detect(in: $0.sample) == $0 }
+                exit(ChineseReading.isAvailable && samplesDetected && !ScriptLanguage.allCases.contains(where: { $0.sample.isEmpty }) ? 0 : 1)
             }
             RunLoop.main.run()
             return
@@ -35,6 +38,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var window: NSWindow!
     private var statusItem: NSStatusItem!
     private var hotKeys: HotKeys!
+    private var stateSubscription: AnyCancellable?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         if SpeechDiagnostics.runIfRequested() { return }
@@ -86,7 +90,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             ("Previous Cue", #selector(previousCue), String(UnicodeScalar(NSLeftArrowFunctionKey)!)),
             ("Next Cue", #selector(nextCue), String(UnicodeScalar(NSRightArrowFunctionKey)!)),
             ("Show / Hide Prompter", #selector(toggleOverlay), "o"),
-            ("Toggle Click-through", #selector(toggleLock), "l")
+            ("Lock / Unlock Prompter", #selector(toggleLock), "l")
         ]
         for (title, action, key) in commands {
             let item = NSMenuItem(title: title, action: action, keyEquivalent: key)
@@ -109,24 +113,37 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         statusItem.button?.image = NSImage(systemSymbolName: "text.aligncenter", accessibilityDescription: "Centerline")
         let menu = NSMenu()
-        for (title, selector) in [("Script Editor…", #selector(showEditor)), ("Show / Hide Prompter", #selector(toggleOverlay)), ("Start / Pause Speech Tracking", #selector(toggleSpeech)), ("Previous Cue", #selector(previousCue)), ("Next Cue", #selector(nextCue)), ("Back to Start", #selector(reset)), ("Toggle Click-through", #selector(toggleLock))] {
+        for (title, selector) in [("Script Editor…", #selector(showEditor)), ("Show / Hide Prompter", #selector(toggleOverlay)), ("Start / Pause Speech Tracking", #selector(toggleSpeech)), ("Previous Cue", #selector(previousCue)), ("Next Cue", #selector(nextCue)), ("Back to Start", #selector(reset)), ("Lock / Unlock Prompter", #selector(toggleLock))] {
             let item = NSMenuItem(title: title, action: selector, keyEquivalent: "")
             item.target = self; menu.addItem(item)
         }
         menu.addItem(.separator())
         menu.addItem(withTitle: "Quit", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         statusItem.menu = menu
+        // The menu bar icon shows tracking at a glance, even with the editor closed.
+        stateSubscription = model.speech.$phase.removeDuplicates().sink { [weak self] phase in
+            let symbol: String
+            switch phase {
+            case .listening, .recovering: symbol = "waveform"
+            case .failed: symbol = "exclamationmark.triangle"
+            default: symbol = "text.aligncenter"
+            }
+            self?.statusItem.button?.image = NSImage(systemSymbolName: symbol, accessibilityDescription: "Centerline · \(phase.accessibilityLabel)")
+        }
     }
 
     private func configureHotKeys() {
         hotKeys = HotKeys()
-        let registrations = [
-            hotKeys.register(kVK_Space, id: 1) { [weak self] in self?.toggleSpeech() },
-            hotKeys.register(kVK_LeftArrow, id: 2) { [weak self] in self?.previousCue() },
-            hotKeys.register(kVK_RightArrow, id: 3) { [weak self] in self?.nextCue() },
-            hotKeys.register(kVK_ANSI_O, id: 4) { [weak self] in self?.toggleOverlay() },
-            hotKeys.register(kVK_ANSI_L, id: 5) { [weak self] in self?.toggleLock() }
+        let registrations: [UInt32: Bool] = [
+            1: hotKeys.register(kVK_Space, id: 1) { [weak self] in self?.toggleSpeech() },
+            2: hotKeys.register(kVK_LeftArrow, id: 2) { [weak self] in self?.previousCue() },
+            3: hotKeys.register(kVK_RightArrow, id: 3) { [weak self] in self?.nextCue() },
+            4: hotKeys.register(kVK_ANSI_O, id: 4) { [weak self] in self?.toggleOverlay() },
+            5: hotKeys.register(kVK_ANSI_L, id: 5) { [weak self] in self?.toggleLock() }
         ]
-        if registrations.contains(false) { model.fileError = "Some shortcuts are already used by another app. You can also use the Centerline menu bar icon." }
+        model.unavailableShortcuts = Set(registrations.filter { !$0.value }.map(\.key))
+        if !model.unavailableShortcuts.isEmpty {
+            model.show(.warning, "Some shortcuts are used by another app. They are marked under Shortcuts.")
+        }
     }
 }

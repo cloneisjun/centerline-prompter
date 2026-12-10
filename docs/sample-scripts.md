@@ -1,6 +1,6 @@
 # Sample scripts in four languages
 
-Each script takes roughly 30–60 seconds, depending on your pace. Select its language in Centerline and click **Sample Script** to load the same text.
+Each script takes roughly 30–60 seconds, depending on your pace. Choose it from **Samples** in Centerline to load the same text; the language switches automatically.
 
 Slow down where the script suggests it, and pause for two or three seconds after the sentence about taking a break. Check that tracking stops with you and resumes when you read again. Do not read headings or instructions in parentheses.
 

@@ -1,5 +1,15 @@
 # Validation notes
 
+## v0.4.0: intuitive controls and automatic language detection (December 10, 2026)
+
+- Replaced the Language pop-up with automatic detection from the script’s writing systems. A badge shows the detected language, and a manual correction is available for misreadings. Replaced checkboxes, text links, instruction paragraphs, and modal alerts with segmented controls, icon sliders, a live preview, a lock toggle, status icons, and inline notices. See [interface changes](ui-changes.md).
+- Reconnected the Dictation-disabled path, which had not been wired up since the v0.3 `SpeechAnalyzer` migration, and added an equivalent one-click path for microphone access.
+- Passed 43 core checks, including language detection for all four samples, 11 short or mixed-script cases, and 5 scripts without letters. Passed 24 native AppKit layout cases and 6,300 monotonic scrolling frames, plus the audio relay checks.
+- Passed 61 offscreen editor checks (`scripts/check-editor-ui.sh`), 17 of them screenshot renders, against the real model and views. These covered automatic selection for eight scripts, among them Traditional Chinese, Korean with English words, English with a Korean name, and Japanese with katakana. They also covered sample loading with Undo, imports including refused oversized and non-UTF-8 files, manual correction and its reset, cue navigation, finishing, placement and lock, empty scripts, and restoring a draft and correction on launch. All interface symbols resolved.
+- Real on-device recognition of synthetic speech, supplied silently at real-time speed through the modified `SpeechService`, reached the end in English 126/126, Korean 63/63, Japanese 70/70, and Chinese 34/34 characters. The same files with `LocalSpeechChecks auto` selected each language from its script alone and again reached the end.
+- The release app built and passed code-signature verification. `--diagnose` loaded the pinyin engine and all four samples, detected each sample as its own language, and reported installed on-device models with no server fallback.
+- Not repeated in this iteration: live microphone use, a visible GUI session, global hotkeys from a physical keyboard, and Photo Booth recording. The built app was not installed over `~/Applications/Centerline.app`.
+
 ## v0.3.1: English interface and public repository preparation (December 6, 2026)
 
 - Converted app menus, controls, status/error messages, accessibility labels, and permission descriptions to English. New installations default to English; saved script-language preferences continue to be restored.
