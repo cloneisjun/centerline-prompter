@@ -39,7 +39,7 @@ struct EditorView: View {
     private var header: some View {
         HStack(alignment: .center, spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
-                Text("Centerline").font(.system(size: 32, weight: .regular, design: .serif))
+                Text(verbatim: "Centerline").font(.system(size: 32, weight: .regular, design: .serif))
                 Text("Eyes on the camera. Read at your own pace.").font(.system(size: 12)).foregroundStyle(.secondary)
             }
             Spacer()
@@ -102,7 +102,7 @@ struct EditorView: View {
     private var sampleMenu: some View {
         Menu {
             ForEach(ScriptLanguage.allCases) { language in
-                Button("\(language.glyph)   \(language.nativeName)") { model.loadSample(language) }
+                Button { model.loadSample(language) } label: { Text(verbatim: "\(language.glyph)   \(language.nativeName)") }
             }
         } label: {
             Label("Samples", systemImage: "text.badge.star")
@@ -137,7 +137,8 @@ struct EditorView: View {
         .buttonStyle(.plain)
         .animation(.spring(duration: 0.35), value: model.language)
         .help(waitingForScript ? "The language is detected from your script" : model.isLanguageAutomatic ? "Detected from your script · Click to correct" : "Chosen by you · Click to detect automatically again")
-        .accessibilityLabel("Script language: \(model.language.title), \(model.isLanguageAutomatic ? "detected automatically" : "chosen manually")")
+        .accessibilityLabel(model.isLanguageAutomatic ? "Script language: \(model.language.localizedTitle), detected automatically"
+                                                      : "Script language: \(model.language.localizedTitle), chosen manually")
         .popover(isPresented: $model.choosingLanguage, arrowEdge: .bottom) { languageChoices }
     }
 
@@ -145,7 +146,7 @@ struct EditorView: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 6) {
                 Image(systemName: "sparkles").foregroundStyle(accent)
-                Text(model.detectedLanguage.map { "Detected: \($0.title)" } ?? "Add text to detect its language")
+                Text(model.detectedLanguage.map { String(localized: "Detected: \($0.localizedTitle)") } ?? String(localized: "Add text to detect its language"))
             }.font(.system(size: 12, weight: .medium))
             HStack(spacing: 8) {
                 ForEach(ScriptLanguage.allCases) { language in
@@ -169,7 +170,7 @@ struct EditorView: View {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel(language.title)
+                    .accessibilityLabel(language.localizedTitle)
                 }
             }
             if !model.isLanguageAutomatic {
@@ -295,23 +296,23 @@ struct EditorView: View {
 
     private var scriptFacts: some View {
         HStack(spacing: 16) {
-            fact("list.number", "\(model.document.cues.count) cues")
+            fact("list.number", Text("\(model.document.cues.count) cues"))
             if !model.document.cues.isEmpty {
-                fact("timer", "≈ \(duration(model.estimatedSeconds))")
+                fact("timer", Text(verbatim: "≈ \(duration(model.estimatedSeconds))"))
                     .help("Estimated reading time at a relaxed pace")
             }
-            fact("checkmark.circle", "Saved")
+            fact("checkmark.circle", Text("Saved"))
                 .help("Your draft saves automatically on this Mac")
         }
         .font(.system(size: 11)).foregroundStyle(.secondary)
     }
 
-    private func fact(_ icon: String, _ text: String) -> some View {
-        Label(text, systemImage: icon).labelStyle(.titleAndIcon).imageScale(.small)
+    private func fact(_ icon: String, _ text: Text) -> some View {
+        Label { text } icon: { Image(systemName: icon) }.labelStyle(.titleAndIcon).imageScale(.small)
     }
 
     private func duration(_ seconds: Int) -> String {
-        seconds < 60 ? "\(max(seconds, 1)) s" : "\((seconds + 30) / 60) min"
+        seconds < 60 ? String(localized: "\(max(seconds, 1)) s") : String(localized: "\((seconds + 30) / 60) min")
     }
 
     private var transport: some View {
@@ -327,7 +328,7 @@ struct EditorView: View {
             .help("Start / pause speech tracking · ⌃⌥Space")
             Button(action: model.next) { Image(systemName: "chevron.right") }.help("Next cue · ⌃⌥→")
             Spacer()
-            Text("\(model.document.cues.isEmpty ? 0 : model.currentIndex + 1) / \(model.document.cues.count)")
+            Text(verbatim: "\(model.document.cues.isEmpty ? 0 : model.currentIndex + 1) / \(model.document.cues.count)")
                 .font(.system(size: 12, design: .monospaced)).foregroundStyle(.secondary)
             ProgressView(value: model.progress).frame(width: 110)
         }
@@ -335,7 +336,8 @@ struct EditorView: View {
     }
 
     private var startTitle: String {
-        model.speech.isStarting ? "Cancel" : model.speech.isListening ? "Pause" : model.isFinished ? "Restart" : "Start Reading"
+        model.speech.isStarting ? String(localized: "Cancel") : model.speech.isListening ? String(localized: "Pause")
+            : model.isFinished ? String(localized: "Restart") : String(localized: "Start Reading")
     }
 
     private var startIcon: String {
@@ -384,7 +386,7 @@ struct EditorView: View {
                     .help("Show the upcoming sentence below the current one")
                 if model.language.isChinese {
                     Toggle(isOn: $model.showReadingGuide) {
-                        Label(model.language.readingStyle.title, systemImage: "character.phonetic")
+                        Label(model.language.readingStyle.localizedTitle, systemImage: "character.phonetic")
                     }
                     .help("Show pronunciation below the text and in Cues: Pinyin for Simplified Chinese, Zhuyin for Traditional Chinese")
                 }
@@ -396,7 +398,7 @@ struct EditorView: View {
             Divider()
             sectionLabel("SHORTCUTS")
             VStack(alignment: .leading, spacing: 9) {
-                shortcut("playpause.fill", "Start / Pause", "Space", ids: [1])
+                shortcut("playpause.fill", "Start / Pause", String(localized: "Space"), ids: [1])
                 shortcut("arrow.left.arrow.right", "Previous / Next", "← →", ids: [2, 3])
                 shortcut("eye", "Show / Hide", "O", ids: [4])
                 shortcut("lock", "Lock / Unlock", "L", ids: [5])
@@ -407,7 +409,8 @@ struct EditorView: View {
 
     private var offsetText: String {
         let offset = Int(model.verticalOffset)
-        return offset == 0 ? "Center" : "\(abs(offset)) px \(offset > 0 ? "up" : "down")"
+        return offset == 0 ? String(localized: "Center")
+            : offset > 0 ? String(localized: "\(abs(offset)) px up") : String(localized: "\(abs(offset)) px down")
     }
 
     @ViewBuilder private var placementStatus: some View {
@@ -424,7 +427,7 @@ struct EditorView: View {
         }
     }
 
-    private func statusLine(_ icon: String, _ text: String, color: Color) -> some View {
+    private func statusLine(_ icon: String, _ text: LocalizedStringKey, color: Color) -> some View {
         HStack(spacing: 6) {
             Image(systemName: icon).foregroundStyle(color)
             Text(text).foregroundStyle(.secondary)
@@ -435,7 +438,7 @@ struct EditorView: View {
         VStack(alignment: .leading, spacing: 11) {
             HStack(spacing: 8) {
                 LanguageGlyph(language: model.language, size: 22)
-                Text(model.language.title).font(.system(size: 12, weight: .medium))
+                Text(model.language.localizedTitle).font(.system(size: 12, weight: .medium))
                 Spacer()
                 Label("On-device", systemImage: "lock.shield")
                     .font(.system(size: 11)).foregroundStyle(Palette.positive)
@@ -468,11 +471,11 @@ struct EditorView: View {
         }
     }
 
-    private func shortcut(_ icon: String, _ title: String, _ key: String, ids: [UInt32]) -> some View {
+    private func shortcut(_ icon: String, _ title: LocalizedStringKey, _ key: String, ids: [UInt32]) -> some View {
         let unavailable = !model.unavailableShortcuts.isDisjoint(with: ids)
         return HStack(spacing: 8) {
             Image(systemName: icon).frame(width: 16).foregroundStyle(.secondary)
-            Text(title)
+            Text(title).lineLimit(1)
             if unavailable {
                 Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Palette.caution)
                     .help("Another app already uses this shortcut. Use the menu bar icon instead.")
@@ -486,18 +489,18 @@ struct EditorView: View {
 
     private func keycap(_ key: String) -> some View {
         Text(key)
-            .font(.system(size: 10, weight: .medium, design: .rounded))
+            .font(.system(size: 10, weight: .medium, design: .rounded)).lineLimit(1).fixedSize()
             .padding(.horizontal, 5).frame(minWidth: 18, minHeight: 18)
             .background(.white, in: RoundedRectangle(cornerRadius: 4))
             .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(ink.opacity(0.15)))
             .shadow(color: .black.opacity(0.08), radius: 0, y: 1)
     }
 
-    private func sectionLabel(_ text: String) -> some View {
+    private func sectionLabel(_ text: LocalizedStringKey) -> some View {
         Text(text).font(.system(size: 10, weight: .semibold, design: .monospaced)).tracking(1.3).foregroundStyle(.secondary)
     }
 
-    private func iconSlider(_ title: String, _ value: String, value binding: Binding<Double>, range: ClosedRange<Double>,
+    private func iconSlider(_ title: LocalizedStringKey, _ value: String, value binding: Binding<Double>, range: ClosedRange<Double>,
                             low: String, high: String) -> some View {
         VStack(spacing: 3) {
             HStack {
@@ -529,10 +532,10 @@ struct EditorView: View {
             }
             if let progress = model.speech.setupProgress {
                 ProgressView(value: progress).frame(width: 120)
-                Text("\(Int(progress * 100))%").font(.system(size: 11, design: .monospaced)).foregroundStyle(.secondary)
+                Text(verbatim: "\(Int(progress * 100))%").font(.system(size: 11, design: .monospaced)).foregroundStyle(.secondary)
             }
             if let action = model.speech.actionRequired {
-                Button(action.actionTitle) { NSWorkspace.shared.open(action.settingsURL) }
+                Button(action.localizedActionTitle) { NSWorkspace.shared.open(action.settingsURL) }
                     .buttonStyle(.borderedProminent).controlSize(.small)
             }
             Spacer()

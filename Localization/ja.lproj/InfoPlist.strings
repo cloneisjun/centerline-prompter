@@ -1,0 +1,4 @@
+/* Permission prompts from Info.plist. */
+
+"NSMicrophoneUsageDescription" = "Centerlineは台本の読んでいる位置を追うためにマイクを使います。音声ファイルは保存しません。";
+"NSSpeechRecognitionUsageDescription" = "Centerlineはデバイス上で音声を認識して台本を進めます。音声と台本がサーバに送信されることはありません。";

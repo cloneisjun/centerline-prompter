@@ -66,7 +66,7 @@ final class ReadingCanvas: NSView {
         currentIndex = cues.firstIndex(where: { position < $0.end }) ?? max(0, cues.count - 1)
         setAccessibilityElement(true)
         setAccessibilityRole(.staticText)
-        setAccessibilityLabel("Prompter script")
+        setAccessibilityLabel(String(localized: "Prompter script"))
         setAccessibilityValue(cues.dropFirst(currentIndex).prefix(showNext ? 2 : 1).map(\.text).joined(separator: "\n"))
         if relayout { rebuildLayout() }
         updateDestination(reset: reset || !showNext || reduceMotion)

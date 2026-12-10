@@ -24,7 +24,7 @@ final class OverlayController {
         self.model = model
         panel = PromptPanel(contentRect: NSRect(x: 0, y: 0, width: 680, height: 290),
                             styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
-        panel.title = "Centerline Prompter"
+        panel.title = String(localized: "Centerline Prompter")
         panel.isOpaque = false
         panel.backgroundColor = .clear
         panel.hasShadow = false
@@ -37,7 +37,7 @@ final class OverlayController {
         // Keep only the button interactive when the script window passes clicks through.
         controls = PromptPanel(contentRect: NSRect(x: 0, y: 0, width: 144, height: 32),
                                styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
-        controls.title = "Centerline Prompter Speech Controls"
+        controls.title = String(localized: "Centerline Prompter Speech Controls")
         controls.isOpaque = false
         controls.backgroundColor = .clear
         controls.hasShadow = false
@@ -117,7 +117,8 @@ struct OverlayTransport: View {
     @ObservedObject var model: PrompterModel
 
     private var title: String {
-        model.speech.isStarting ? "Cancel Setup" : model.speech.isListening ? "Pause" : model.isFinished ? "Restart" : "Start Reading"
+        model.speech.isStarting ? String(localized: "Cancel Setup") : model.speech.isListening ? String(localized: "Pause")
+            : model.isFinished ? String(localized: "Restart") : String(localized: "Start Reading")
     }
 
     private var icon: String {
@@ -180,7 +181,7 @@ struct OverlayView: View {
                         }
                         .frame(width: 64, height: 4)
                         .animation(.easeOut(duration: 0.3), value: model.progress)
-                        Text("\(model.document.cues.isEmpty ? 0 : model.currentIndex + 1) / \(model.document.cues.count)")
+                        Text(verbatim: "\(model.document.cues.isEmpty ? 0 : model.currentIndex + 1) / \(model.document.cues.count)")
                             .font(.system(size: 11, weight: .medium, design: .monospaced)).foregroundStyle(.white.opacity(0.7))
                     }
                     Spacer()

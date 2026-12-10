@@ -80,7 +80,7 @@ struct EditorUIChecks {
         model.script = ScriptLanguage.korean.sample
         model.loadSample(.japanese)
         require(model.script == ScriptLanguage.japanese.sample && model.language == .japanese, "Japanese sample loads and switches the language")
-        require(model.notice?.actionTitle == "Undo", "Loading a sample offers Undo")
+        require(model.notice?.actionTitle == String(localized: "Undo"), "Loading a sample offers Undo")
         render(EditorView(model: model), editorSize, "editor-sample-undo")
         model.notice?.action?()
         require(model.script == ScriptLanguage.korean.sample && model.language == .korean && model.notice == nil, "Undo restores the previous script and language")

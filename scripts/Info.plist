@@ -4,7 +4,7 @@
     <key>CFBundleExecutable</key><string>Centerline</string>
     <key>CFBundleIdentifier</key><string>dev.hyeongjun.centerline</string>
     <key>CFBundleDevelopmentRegion</key><string>en</string>
-    <key>CFBundleLocalizations</key><array><string>en</string></array>
+    <key>CFBundleLocalizations</key><array><string>en</string><string>ko</string><string>ja</string><string>zh-Hans</string><string>zh-Hant</string></array>
     <key>CFBundleName</key><string>Centerline</string>
     <key>CFBundleDisplayName</key><string>Centerline</string>
     <key>CFBundlePackageType</key><string>APPL</string>

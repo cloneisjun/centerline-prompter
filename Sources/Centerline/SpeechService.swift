@@ -12,7 +12,7 @@ final class SpeechService: ObservableObject {
     @Published private(set) var isListening = false
     @Published private(set) var isStarting = false
     @Published private(set) var phase = Phase.ready
-    @Published private(set) var status = "Ready to read"
+    @Published private(set) var status = String(localized: "Ready to read")
     /// Download progress of a language model during first-time setup.
     @Published private(set) var setupProgress: Double?
     @Published private(set) var transcript = ""
@@ -49,7 +49,7 @@ final class SpeechService: ObservableObject {
         isStarting = true; fileMode = false; failures = 0
         actionRequired = nil
         phase = .preparing
-        status = "Checking microphone access…"
+        status = String(localized: "Checking microphone access…")
         let microphone = await AVCaptureDevice.requestAccess(for: .audio)
         guard token == generation else { return }
         guard microphone else { fail(.microphoneDenied); return }
@@ -61,7 +61,7 @@ final class SpeechService: ObservableObject {
             isStarting = false
             setupProgress = nil
             phase = .listening
-            status = "Listening"
+            status = String(localized: "Listening")
             let observer = NotificationCenter.default.addObserver(forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main) { [weak self] _ in
                 Task { @MainActor in
                     guard let self, self.isListening, self.generation == token else { return }
@@ -73,7 +73,7 @@ final class SpeechService: ObservableObject {
         } catch {
             guard token == generation else { return }
             if let action = SpeechFailure.requiringUserAction(error) { fail(action); return }
-            stop(message: "Speech recognition could not start: \(error.localizedDescription)", phase: .failed)
+            stop(message: String(localized: "Speech recognition could not start: \(error.localizedDescription)"), phase: .failed)
         }
     }
 
@@ -96,7 +96,7 @@ final class SpeechService: ObservableObject {
                     self.failures = 0
                     self.transcript = text
                     self.phase = .listening
-                    self.status = "Listening"
+                    self.status = String(localized: "Listening")
                     self.onTranscript?(text)
                 }
             }, failure: { [weak self] error in
@@ -121,7 +121,7 @@ final class SpeechService: ObservableObject {
         let input = engine.inputNode
         let format = input.outputFormat(forBus: 0)
         guard format.sampleRate > 0, format.channelCount > 0 else {
-            throw NSError(domain: "CenterlineMicrophone", code: 1, userInfo: [NSLocalizedDescriptionKey: "Please check your microphone input device."])
+            throw NSError(domain: "CenterlineMicrophone", code: 1, userInfo: [NSLocalizedDescriptionKey: String(localized: "Please check your microphone input device.")])
         }
         let relay = self.relay
         let token = generation
@@ -164,8 +164,8 @@ final class SpeechService: ObservableObject {
 
     private func reconnectMicrophone() {
         guard isListening, !fileMode else { return }
-        do { try connectMicrophone(); phase = .listening; status = "Microphone reconnected" }
-        catch { phase = .recovering; status = "Reconnecting the microphone…" }
+        do { try connectMicrophone(); phase = .listening; status = String(localized: "Microphone reconnected") }
+        catch { phase = .recovering; status = String(localized: "Reconnecting the microphone…") }
     }
 
     private func recoverRecognition() {
@@ -177,7 +177,7 @@ final class SpeechService: ObservableObject {
         let delay = min(2, 0.2 * Double(failures))
         let token = generation
         phase = .recovering
-        status = "Reconnecting recognition · Your place is kept"
+        status = String(localized: "Reconnecting recognition · Your place is kept")
         retryTask = Task { [weak self] in
             try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
             guard !Task.isCancelled, let self, self.generation == token, self.isListening else { return }
@@ -186,7 +186,7 @@ final class SpeechService: ObservableObject {
                 guard self.generation == token else { return }
                 self.retryTask = nil
                 self.phase = .listening
-                self.status = "Listening · Recognition restored"
+                self.status = String(localized: "Listening · Recognition restored")
             } catch {
                 guard self.generation == token else { return }
                 self.retryTask = nil
@@ -233,7 +233,7 @@ final class SpeechService: ObservableObject {
         if isListening { relay.clear(); relay.hold(); recoverRecognition() } else { onBoundary?() }
     }
 
-    func stop(message: String = "Paused", phase: Phase = .paused) {
+    func stop(message: String = String(localized: "Paused"), phase: Phase = .paused) {
         generation = UUID(); recognitionID = UUID()
         retryTask?.cancel(); retryTask = nil
         fileTask?.cancel(); fileTask = nil
@@ -253,7 +253,7 @@ final class SpeechService: ObservableObject {
 
     /// Stops and keeps a one-click fix visible instead of retrying in a loop.
     private func fail(_ action: SpeechFailure) {
-        stop(message: action.message, phase: .failed)
+        stop(message: action.localizedMessage, phase: .failed)
         actionRequired = action
     }
 }

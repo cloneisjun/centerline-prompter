@@ -81,7 +81,7 @@ final class PrompterModel: ObservableObject {
         speech.onTranscript = { [weak self] text in
             guard let self else { return }
             self.position = self.follower.consume(text)
-            if self.isFinished { self.speech.stop(message: "Finished · Well done", phase: .finished) }
+            if self.isFinished { self.speech.stop(message: String(localized: "Finished · Well done"), phase: .finished) }
         }
         speech.objectWillChange.sink { [weak self] _ in self?.objectWillChange.send() }.store(in: &subscriptions)
         let workspace = NSWorkspace.shared.notificationCenter
@@ -134,7 +134,7 @@ final class PrompterModel: ObservableObject {
         else if !document.cues.isEmpty {
             position = document.characters.count
             follower.seek(to: position)
-            speech.stop(message: "Finished · Well done", phase: .finished)
+            speech.stop(message: String(localized: "Finished · Well done"), phase: .finished)
         }
     }
 
@@ -170,12 +170,13 @@ final class PrompterModel: ObservableObject {
         guard override != languageOverride else { return }
         languageOverride = override
         overrideBase = override == nil ? nil : detectedLanguage
-        applyLanguage(override ?? detectedLanguage ?? language, message: "Language set to \((override ?? detectedLanguage ?? language).title)")
+        let resolved = override ?? detectedLanguage ?? language
+        applyLanguage(resolved, message: String(localized: "Language set to \(resolved.localizedTitle)"))
     }
 
     func openPhotoBooth() {
         guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.PhotoBooth") else {
-            show(.warning, "Photo Booth could not be found on this Mac."); return
+            show(.warning, String(localized: "Photo Booth could not be found on this Mac.")); return
         }
         NSWorkspace.shared.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration()) { [weak self] _, error in
             DispatchQueue.main.async {
@@ -187,7 +188,7 @@ final class PrompterModel: ObservableObject {
     }
 
     func loadSample(_ language: ScriptLanguage) {
-        replaceScript(with: language.sample, message: "\(language.title) sample loaded")
+        replaceScript(with: language.sample, message: String(localized: "\(language.localizedTitle) sample loaded"))
     }
 
     func importScript() {
@@ -204,12 +205,12 @@ final class PrompterModel: ObservableObject {
         do {
             let attributes = try FileManager.default.attributesOfItem(atPath: url.path)
             guard (attributes[.size] as? Int ?? 0) <= 300_000 else {
-                show(.warning, "\(url.lastPathComponent) is over 300 KB. Split it into smaller files."); return false
+                show(.warning, String(localized: "\(url.lastPathComponent) is over 300 KB. Split it into smaller files.")); return false
             }
-            replaceScript(with: try String(contentsOf: url, encoding: .utf8), message: "Imported \(url.lastPathComponent)")
+            replaceScript(with: try String(contentsOf: url, encoding: .utf8), message: String(localized: "Imported \(url.lastPathComponent)"))
             return true
         } catch {
-            show(.warning, "\(url.lastPathComponent) is not a UTF-8 text file.")
+            show(.warning, String(localized: "\(url.lastPathComponent) is not a UTF-8 text file."))
             return false
         }
     }
@@ -221,7 +222,7 @@ final class PrompterModel: ObservableObject {
         guard panel.runModal() == .OK, let url = panel.url else { return }
         do {
             try script.write(to: url, atomically: true, encoding: .utf8)
-            show(.info, "Saved \(url.lastPathComponent)")
+            show(.info, String(localized: "Saved \(url.lastPathComponent)"))
         } catch { show(.warning, error.localizedDescription) }
     }
 
@@ -244,7 +245,7 @@ final class PrompterModel: ObservableObject {
         guard previous != text, !previous.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             show(.info, message); return
         }
-        show(.info, message, actionTitle: "Undo") { [weak self] in
+        show(.info, message, actionTitle: String(localized: "Undo")) { [weak self] in
             self?.script = previous
             self?.notice = nil
         }
@@ -265,9 +266,9 @@ final class PrompterModel: ObservableObject {
         else if script.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { detectedLanguage = nil }
         let resolved = languageOverride ?? detected ?? language
         if resolved != language {
-            applyLanguage(resolved, message: "\(resolved.title) detected · Starts from the top")
+            applyLanguage(resolved, message: String(localized: "\(resolved.localizedTitle) detected · Starts from the top"))
         } else {
-            rebuild(message: "Script updated · Starts from the top")
+            rebuild(message: String(localized: "Script updated · Starts from the top"))
         }
         saveScript()
     }
@@ -289,13 +290,12 @@ final class PrompterModel: ObservableObject {
         document = ScriptDocument(String(script.prefix(50_000)), visualWidth: lastVisualWidth, language: language)
         follower = SpeechFollower(document: document)
         position = 0
-        if script.count > 50_000, notice?.message.hasPrefix("Only the first") != true {
-            show(.warning, "Only the first 50,000 characters are shown. Split longer scripts into smaller files.")
-        }
+        let limit = String(localized: "Only the first 50,000 characters are shown. Split longer scripts into smaller files.")
+        if script.count > 50_000, notice?.message != limit { show(.warning, limit) }
     }
 
     private func saveScript() {
         do { try script.write(to: scriptURL, atomically: true, encoding: .utf8) }
-        catch { show(.warning, "Could not save the draft automatically: \(error.localizedDescription)") }
+        catch { show(.warning, String(localized: "Could not save the draft automatically: \(error.localizedDescription)")) }
     }
 }

@@ -1,0 +1,4 @@
+/* Permission prompts from Info.plist. */
+
+"NSMicrophoneUsageDescription" = "Centerline 使用麦克风跟随你在讲稿中的位置，不会存储音频文件。";
+"NSSpeechRecognitionUsageDescription" = "Centerline 在设备端识别语音来推进讲稿，你的语音和讲稿不会发送到服务器。";

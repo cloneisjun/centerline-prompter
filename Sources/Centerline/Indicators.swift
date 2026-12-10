@@ -41,13 +41,13 @@ struct SpeechStateIcon: View {
 extension SpeechService.Phase {
     var accessibilityLabel: String {
         switch self {
-        case .ready: return "Ready"
-        case .preparing: return "Preparing"
-        case .listening: return "Listening"
-        case .recovering: return "Reconnecting"
-        case .paused: return "Paused"
-        case .finished: return "Finished"
-        case .failed: return "Needs attention"
+        case .ready: return String(localized: "Ready")
+        case .preparing: return String(localized: "Preparing")
+        case .listening: return String(localized: "Listening")
+        case .recovering: return String(localized: "Reconnecting")
+        case .paused: return String(localized: "Paused")
+        case .finished: return String(localized: "Finished")
+        case .failed: return String(localized: "Needs attention")
         }
     }
 }

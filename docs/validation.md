@@ -1,5 +1,16 @@
 # Validation notes
 
+## Interface languages and README screen captures
+
+December 10, 2026:
+
+- The interface is available in English, Korean, Japanese, and Simplified and Traditional Chinese, including menus, notices, status text, accessibility labels, and the microphone and speech permission prompts. It follows the Mac’s language; **Centerline › App Language** stores a choice the same way as System Settings › Language & Region › Applications, then reopens the app.
+- `python3 scripts/check-localization.py`: 165 keys in each of the four translations, all used by the interface, with matching placeholders and both permission prompts. A deliberately missing key, a new untranslated label, and a dropped placeholder were each reported as failures.
+- `bash scripts/check-editor-ui.sh` now runs the same flows and screenshots in all five interface languages; all passed. Korean, Japanese, Simplified, and Traditional editor or Cues renders, and the Korean and Japanese full-height settings, were inspected. A Japanese keycap that wrapped onto two lines was fixed.
+- The built app, run as a separate sandboxed copy, opened in Korean with Korean menus and window title. Choosing **日本語** under App Language reopened it in Japanese, and **Same as Mac** removed the choice and reopened it in English, the Mac’s language.
+- Passed 47 core checks, 60 native layout cases with 10,980 monotonic frames, the Chinese presentation and audio checks, the release build and signature, and `--diagnose` for all five language choices.
+- The README feature images are window captures of that running app in English. Live microphone recognition and Photo Booth recording were not repeated.
+
 ## Chinese variants and automatic pronunciation guides
 
 December 10, 2026:
