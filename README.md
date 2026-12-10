@@ -21,23 +21,28 @@
 
 **Your camera preview stays visible. The script follows your voice.**
 
+### English
+
+<p align="center">
+  <img src="docs/images/photo-booth-demo.gif" width="800" alt="Animated demonstration of Centerline floating over Photo Booth: spoken words fade and the next sentence scrolls into place while the speaker stays visible">
+</p>
+
+### More languages
+
 Scroll horizontally to explore the demos →
 
 <table>
   <tr>
-    <th>English</th>
     <th>Japanese · 日本語</th>
     <th>Simplified Chinese · 简体中文</th>
     <th>Traditional Chinese input · 繁體中文輸入</th>
   </tr>
   <tr>
-    <td><img src="docs/images/photo-booth-demo.gif" width="640" alt="Animated demonstration of Centerline floating over Photo Booth: spoken words fade and the next sentence scrolls into place while the speaker stays visible"></td>
-    <td><img src="docs/images/photo-booth-demo-ja.gif" width="640" alt="Japanese demo: Hyeongjun introduces Clone as the native overlay fades spoken text and scrolls to how Clone learns your judgment and predicts your next prompt"></td>
-    <td><img src="docs/images/photo-booth-demo-zh-cn.gif" width="640" alt="Simplified Chinese demo with pinyin: Hyeongjun introduces himself as a Clone cofounder and describes the AI research company"></td>
-    <td><img src="docs/images/photo-booth-demo-zh-tw.gif" width="640" alt="Traditional Chinese input demo: Hyeongjun describes Clone-in-the-Loop; Centerline normalizes the script to Simplified Chinese and displays pinyin"></td>
+    <td><img src="docs/images/photo-booth-demo-ja.gif" width="400" alt="Japanese demo: Hyeongjun introduces Clone as the native overlay fades spoken text and scrolls to how Clone learns your judgment and predicts your next prompt"></td>
+    <td><img src="docs/images/photo-booth-demo-zh-cn.gif" width="400" alt="Simplified Chinese demo with pinyin: Hyeongjun introduces himself as a Clone cofounder and describes the AI research company"></td>
+    <td><img src="docs/images/photo-booth-demo-zh-tw.gif" width="400" alt="Traditional Chinese input demo: Hyeongjun describes Clone-in-the-Loop; Centerline normalizes the script to Simplified Chinese and displays pinyin"></td>
   </tr>
   <tr>
-    <td>Your camera preview stays visible.</td>
     <td>「Cloneは、あなたの判断を学習して…」</td>
     <td>「我是 Clone 的共同创办人。」</td>
     <td>「我們想做的，就是 Clone-in-the-Loop。」</td>
