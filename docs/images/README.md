@@ -9,3 +9,19 @@ Captured on December 7, 2026 from the actual Centerline v0.3.1 application built
 - `cue-view.jpg`: the bundled Chinese sample in Cue View.
 
 Screenshots were taken from the running app, not reconstructed as mockups. A separate preview bundle and temporary application-support directory were used so personal drafts were not included. The user’s original draft hash was checked before and after capture and remained unchanged.
+
+## Multilingual GIF replays
+
+Added December 10, 2026. All three GIFs are 800 × 560, 80 frames, approximately 10 seconds, and loop indefinitely, matching the existing English demo. They use Hyeongjun’s own recorded Clone introductions, without synthetic people or voices.
+
+| Asset | Recording and source interval | Script |
+| --- | --- | --- |
+| `photo-booth-demo-ja.gif` | Tokyo introduction, December 1; 101.10–111.10 seconds | Japanese: building Clone, learning your judgment, and predicting your next prompt. |
+| `photo-booth-demo-zh-cn.gif` | Taipei introduction, November 6; 5.70–15.70 seconds | Simplified Chinese: Clone cofounder and AI research company introduction. |
+| `photo-booth-demo-zh-tw.gif` | Same Taipei recording; 73.20–83.20 seconds | Traditional Chinese input: Clone-in-the-Loop and an AI counterpart helping you guide agents. |
+
+The Japanese source SHA-256 is `e924ea00d3aa6f3e3a8a8e7742551eafc6128fac75455ef4d9ddff42356258c4`; the Chinese source SHA-256 is `bf476e3d5d8eb553d7fddc52caa616e10d93fb642fe314db97389890efa18fe4`. Source recordings remain local and are not included in the repository.
+
+The native `OverlayView`, `OverlayTransport`, and `ReadingCanvas` from commit `84e88a9` were rendered offscreen over the recorded footage. Reading positions are interpolated within the existing edited caption timings; no live speech-recognition accuracy is claimed. The Photo Booth header and controls come from the same screenshot used for the English demo; the gallery is excluded. Output uses an 8 fps palette-optimized GIF with 192 colors, ordered dithering, and Gifsicle optimization. GIF frame delays alternate between 120 and 130 milliseconds because GIF stores hundredths of a second.
+
+The Traditional Chinese input is passed through the production `ScriptDocument` normalization, so the resulting overlay shows Simplified Chinese with pinyin. This is an input-conversion demonstration, not a claim that Centerline displays Traditional Chinese. The two Chinese GIFs use distinct excerpts from the same Mandarin recording.
