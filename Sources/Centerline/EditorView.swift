@@ -256,8 +256,8 @@ struct EditorView: View {
                 .font(.system(size: 15)).frame(width: 24, height: 24)
                 VStack(alignment: .leading, spacing: 6) {
                     Text(cue.text).font(.system(size: 19))
-                    if model.displaysPinyin, let pinyin = cue.pinyin {
-                        Text(pinyin).font(.system(size: 14)).foregroundStyle(.secondary)
+                    if model.displaysReadingGuide, let reading = cue.reading {
+                        Text(reading).font(.system(size: 14)).foregroundStyle(.secondary)
                     }
                 }
                 .opacity(done ? 0.45 : 1)
@@ -383,8 +383,14 @@ struct EditorView: View {
                 Toggle(isOn: $model.showNext) { Label("Next sentence", systemImage: "text.line.last.and.arrowtriangle.forward") }
                     .help("Show the upcoming sentence below the current one")
                 if model.language == .chinese {
-                    Toggle(isOn: $model.showPinyin) { Label("Pinyin", systemImage: "character.phonetic") }
-                        .help("Tone-marked pinyin below Chinese text, including in Cues")
+                    Toggle(isOn: $model.preserveChineseCharacters) { Label("Original characters", systemImage: "character") }
+                        .help("Keep Traditional Chinese as entered instead of converting it to Simplified Chinese")
+                    Toggle(isOn: $model.showReadingGuide) { Label("Reading guide", systemImage: "character.phonetic") }
+                        .help("Show Pinyin or Zhuyin below Chinese text, including in Cues")
+                    Picker("Notation", selection: $model.chineseReadingStyle) {
+                        ForEach(ChineseReadingStyle.allCases) { style in Text(style.title).tag(style) }
+                    }
+                    .help("Choose Pinyin or Zhuyin (注音) pronunciation guides")
                 }
             }
             .toggleStyle(PillSwitchStyle())
@@ -553,7 +559,7 @@ struct OverlayPreview: View {
 
     var body: some View {
         let width = min(model.overlayWidth, 1100) * scale
-        let fullHeight = model.displaysPinyin
+        let fullHeight = model.displaysReadingGuide
             ? min(720, model.fontSize * 8 + (model.showNext ? 220 : 95))
             : min(540, model.fontSize * 6 + (model.showNext ? 170 : 65))
         let textSize = max(5, model.fontSize * scale)
@@ -602,8 +608,8 @@ struct OverlayPreview: View {
         return VStack(spacing: 1) {
             Text("\(Text(parts.read).foregroundStyle(.white.opacity(0.38)))\(Text(parts.unread))")
                 .font(.system(size: size, weight: .semibold)).lineLimit(2)
-            if model.displaysPinyin, let pinyin = cue.pinyin {
-                Text(pinyin).font(.system(size: max(4, size * 0.52), weight: .medium)).lineLimit(1)
+            if model.displaysReadingGuide, let reading = cue.reading {
+                Text(reading).font(.system(size: max(4, size * 0.52), weight: .medium)).lineLimit(1)
             }
         }
     }

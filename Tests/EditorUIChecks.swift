@@ -74,7 +74,7 @@ struct EditorUIChecks {
             }
         }
         model.script = ScriptLanguage.chinese.sample
-        require(model.displaysPinyin && model.document.cues.allSatisfy { $0.pinyin != nil }, "Chinese scripts show pinyin automatically")
+        require(model.displaysReadingGuide && model.document.cues.allSatisfy { $0.reading != nil }, "Chinese scripts show pinyin automatically")
 
         // Samples replace the script with one click and can be undone.
         model.script = ScriptLanguage.korean.sample

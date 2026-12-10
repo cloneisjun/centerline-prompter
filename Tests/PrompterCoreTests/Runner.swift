@@ -62,6 +62,10 @@ struct CoreChecks {
             ("Pinyin does not affect speech tracking", suite.testPinyinIsDisplayOnlyAndSimplifiesChinese),
             ("Pinyin context survives reflow", suite.testNarrowCuesKeepWholeSentencePinyinContext),
             ("Mixed text and emoji in pinyin", suite.testPinyinHandlesMixedTextAndEmoji),
+            ("Zhuyin tones, neutral dots, and mixed text", suite.testZhuyinTonesAndMixedText),
+            ("Original Traditional text and speech matching", suite.testTraditionalTextAndSpeechTrackingWithBothGuides),
+            ("Zhuyin context and Unicode alignment during reflow", suite.testZhuyinContextAndGraphemeAlignmentAcrossReflow),
+            ("Chinese presentation switches preserve speech context", suite.testChangingChinesePresentationKeepsSpeechContext),
             ("Simplified Chinese preference migration", suite.testTraditionalLanguagePreferenceMigratesToSimplified),
             ("Reading motion waits until halfway, then follows speech", {
                 expectEqual(ReadingMotion.advance(position: 10, start: 10, end: 30), 0)

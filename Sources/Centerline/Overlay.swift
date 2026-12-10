@@ -69,7 +69,7 @@ final class OverlayController {
         guard let screen else { return }
         let available = screen.visibleFrame
         let width = min(model.overlayWidth, available.width - 32, target?.width ?? 1100)
-        let height = model.displaysPinyin
+        let height = model.displaysReadingGuide
             ? min(720, model.fontSize * 8 + (model.showNext ? 220 : 95))
             : min(540, model.fontSize * 6 + (model.showNext ? 170 : 65))
         let size = NSSize(width: max(300, width), height: min(height, available.height - 32))
@@ -154,7 +154,7 @@ struct OverlayView: View {
                 RoundedRectangle(cornerRadius: 22).fill(.black.opacity(model.shade))
                 if model.currentCue != nil {
                     ReadingSurface(cues: model.document.cues, position: model.position,
-                                   fontSize: model.fontSize, showPinyin: model.displaysPinyin,
+                                   fontSize: model.fontSize, showReadingGuide: model.displaysReadingGuide,
                                    showNext: model.showNext)
                 } else {
                     VStack(spacing: 10) {

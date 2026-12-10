@@ -1,5 +1,20 @@
 # Validation notes
 
+## Traditional Chinese and Zhuyin options
+
+- In **Chinese (Mandarin)**, enable **Original characters** and select **Zhuyin (注音)** under **Notation**. Pinyin remains available; **Reading guide** hides either guide. Existing settings retain Simplified Chinese and Pinyin by default.
+- Original Traditional characters stay in the editor, saved draft, Cue View, and overlay. Speech matching still normalizes Traditional/Simplified characters internally. Changing presentation preserves reading position and recognition context.
+- Pronunciation uses the existing bundled contextual Mandarin dictionary and macOS Latin-to-Bopomofo conversion, with the neutral-tone dot moved before the syllable. English names, emoji, and numbers remain intact. This adds a notation choice, not a separate Taiwan pronunciation dictionary or speech model.
+- `swift run PrompterCoreChecks`: 47 checks passed, including tones, neutral dots, mixed Unicode, contextual readings across cue boundaries, Traditional text/highlighting, and simplified-transcript matching.
+- `bash scripts/check-reading-surface.sh`: 48 native AppKit layout cases and 9,420 monotonic frames passed. Covers widths 360/680, fonts 24/38/64, original/Simplified text, Pinyin/Zhuyin, and hidden guides. Checks overflow, orphaned final characters, content preservation, rendering, and manual reset.
+- `bash scripts/check-chinese-presentation.sh`: isolated preferences/draft verified migration, persistence after model recreation, presentation switches, retained progress, and language isolation. Rendered the real SwiftUI editor and AppKit overlay offscreen without activating a window; both images were opened and inspected.
+- `bash scripts/check-editor-ui.sh` passed after integrating the new automatic-language UI and Clone-blue styling; automatic detection, manual language corrections, and saved drafts remain intact.
+- `bash scripts/build-app.sh` and the built app's `--diagnose` passed; all four installed on-device speech locales were available. Live microphone recognition was not rerun for this display-only change.
+
+[Settings and Cue View](images/traditional-zhuyin-settings.png) · [Overlay preview](images/traditional-zhuyin-overlay.png)
+
+
+
 ## v0.4.0: intuitive controls and automatic language detection (December 10, 2026)
 
 - Replaced the Language pop-up with automatic detection from the script’s writing systems. A badge shows the detected language, and a manual correction is available for misreadings. Replaced checkboxes, text links, instruction paragraphs, and modal alerts with segmented controls, icon sliders, a live preview, a lock toggle, status icons, and inline notices. See [interface changes](ui-changes.md).

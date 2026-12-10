@@ -278,7 +278,7 @@ final class SpeechFollowerTests {
     func testPinyinIsDisplayOnlyAndSimplifiesChinese() {
         let text = "歡迎大家。這是我們的學習時間。"
         let document = ScriptDocument(text, language: .chinese)
-        expectTrue(document.cues.allSatisfy { $0.pinyin?.isEmpty == false })
+        expectTrue(document.cues.allSatisfy { $0.reading?.isEmpty == false })
         expectTrue(document.cues[0].text.contains("欢迎"))
         expectEqual(document.characters, ScriptNormalization.characters(text))
         var follower = SpeechFollower(document: document)
@@ -290,7 +290,7 @@ final class SpeechFollowerTests {
         let text = "今天重庆的银行行长喜欢音乐。"
         let narrow = ScriptDocument(text, visualWidth: 12, language: .chinese)
         expectTrue(narrow.cues.contains { $0.text.contains("银行") })
-        expectTrue(narrow.cues.contains { $0.pinyin?.contains("yín háng") == true })
+        expectTrue(narrow.cues.contains { $0.reading?.contains("yín háng") == true })
         let wide = ScriptDocument(text, language: .chinese)
         expectEqual(narrow.characters, wide.characters)
     }
@@ -299,7 +299,62 @@ final class SpeechFollowerTests {
         expectEqual(ChineseReading.pinyin(for: "你好，Mac 2026。"), "nǐ hǎo， Mac 2026。")
         expectEqual(ChineseReading.pinyin(for: "你好👋🏽，世界。"), "nǐ hǎo 👋🏽， shì jiè。")
         expectEqual(ChineseReading.pinyin(for: "Hello world"), nil)
-        expectTrue(ScriptDocument(ScriptLanguage.japanese.sample, language: .japanese).cues.allSatisfy { $0.pinyin == nil })
+        expectTrue(ScriptDocument(ScriptLanguage.japanese.sample, language: .japanese).cues.allSatisfy { $0.reading == nil })
+    }
+
+    func testZhuyinTonesAndMixedText() {
+        expectEqual(ChineseReading.reading(for: "你好，世界。", style: .zhuyin), "ㄋㄧˇ ㄏㄠˇ， ㄕˋ ㄐㄧㄝˋ。")
+        expectEqual(ChineseReading.reading(for: "媽媽的女兒。", style: .zhuyin), "ㄇㄚ ˙ㄇㄚ ˙ㄉㄜ ㄋㄩˇ ㄦˊ。")
+        expectEqual(ChineseReading.reading(for: "你好，Clone Mac 2026 👋🏽。", style: .zhuyin), "ㄋㄧˇ ㄏㄠˇ， Clone Mac 2026 👋🏽。")
+        expectEqual(ChineseReading.reading(for: "Hello world", style: .zhuyin), nil)
+        expectEqual(ChineseReading.reading(for: "綠月知。", style: .zhuyin), "ㄌㄩˋ ㄩㄝˋ ㄓ。")
+    }
+
+    func testTraditionalTextAndSpeechTrackingWithBothGuides() {
+        let text = "歡迎大家。這是我們的學習時間。"
+        for style in ChineseReadingStyle.allCases {
+            let document = ScriptDocument(text, language: .chinese, preserveChineseCharacters: true, chineseReadingStyle: style)
+            expectEqual(document.cues.map(\.text).joined(), text)
+            expectEqual(document.characters, ScriptDocument(text, language: .chinese).characters)
+            var follower = SpeechFollower(document: document)
+            follower.consume("欢迎大家这是我们的学习时间")
+            expectEqual(follower.position, document.characters.count)
+            for cue in document.cues {
+                for position in cue.start...cue.end {
+                    let split = cue.split(at: position)
+                    expectEqual(split.read + split.unread, cue.text)
+                }
+            }
+        }
+    }
+
+    func testZhuyinContextAndGraphemeAlignmentAcrossReflow() {
+        let text = "今天重慶的銀行行長喜歡音樂，Clone 👋🏽 café。"
+        let wide = ScriptDocument(text, language: .chinese, preserveChineseCharacters: true, chineseReadingStyle: .zhuyin)
+        for width in [4, 12, 24, 78] {
+            let narrow = ScriptDocument(text, visualWidth: width, language: .chinese, preserveChineseCharacters: true, chineseReadingStyle: .zhuyin)
+            expectEqual(narrow.characters, wide.characters)
+            let readings = narrow.cues.flatMap { $0.readingSyllables ?? [] }.filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
+            expectEqual(readings, wide.cues.flatMap { $0.readingSyllables ?? [] }.filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty })
+            for cue in narrow.cues { expectEqual(cue.readingSyllables?.count, cue.text.count) }
+        }
+        expectTrue(wide.cues[0].reading?.contains("ㄧㄣˊ ㄏㄤˊ ㄏㄤˊ ㄓㄤˇ") == true)
+        expectTrue(wide.cues[0].reading?.contains("ㄧㄣ ㄩㄝˋ") == true)
+    }
+
+    func testChangingChinesePresentationKeepsSpeechContext() {
+        let text = "歡迎大家。這是我們的學習時間。"
+        var follower = SpeechFollower(document: ScriptDocument(text, language: .chinese))
+        follower.consume("欢迎大家")
+        let position = follower.position
+        follower.updateDocumentLayout(ScriptDocument(text, visualWidth: 12, language: .chinese,
+                                                     preserveChineseCharacters: true, chineseReadingStyle: .zhuyin))
+        expectEqual(follower.position, position)
+        follower.consume("欢迎大家这是我们的学习时间")
+        expectEqual(follower.position, follower.document.characters.count)
+        let japanese = ScriptDocument("今日は良い天気です。", language: .japanese,
+                                      preserveChineseCharacters: true, chineseReadingStyle: .zhuyin)
+        expectTrue(japanese.cues.allSatisfy { $0.reading == nil })
     }
 
     func testTraditionalLanguagePreferenceMigratesToSimplified() {

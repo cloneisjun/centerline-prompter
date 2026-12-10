@@ -7,10 +7,10 @@ enum BalancedLineLayout {
     struct Line {
         let text: String
         let range: NSRange
-        let pinyin: String?
+        let reading: String?
     }
 
-    static func lines(cue: ScriptCue, font: NSFont, pinyinFont: NSFont?, width: CGFloat) -> [Line] {
+    static func lines(cue: ScriptCue, font: NSFont, readingFont: NSFont?, width: CGFloat) -> [Line] {
         let text = cue.text
         let chars = Array(text)
         guard !chars.isEmpty else { return [] }
@@ -24,17 +24,26 @@ enum BalancedLineLayout {
             while start < end, chars[start].isWhitespace { start += 1 }
             while end > start, chars[end - 1].isWhitespace { end -= 1 }
             let body = String(chars[start..<end])
-            let pinyin = pinyinFont.flatMap { _ in cue.pinyinSyllables.map { ChineseReading.format(Array($0[start..<end]), source: body) } }
-            return Line(text: body, range: NSRange(location: offsets[start], length: offsets[end] - offsets[start]), pinyin: pinyin)
+            let reading = readingFont.flatMap { _ in cue.readingSyllables.map { ChineseReading.format(Array($0[start..<end]), source: body) } }
+            return Line(text: body, range: NSRange(location: offsets[start], length: offsets[end] - offsets[start]), reading: reading)
         }
         func measured(_ line: Line) -> CGFloat {
             let body = (line.text as NSString).size(withAttributes: [.font: font]).width
-            let ruby = line.pinyin.flatMap { value in pinyinFont.map { (value as NSString).size(withAttributes: [.font: $0]).width } } ?? 0
+            let ruby = line.reading.flatMap { value in readingFont.map { (value as NSString).size(withAttributes: [.font: $0]).width } } ?? 0
             return max(body, ruby)
         }
-        // An indivisible token wider than the whole window is the only case that
-        // needs a character break. Ordinary words and Japanese particles stay together.
+        // Prefer word boundaries; allow character breaks for oversized tokens
+        // and Chinese reading guides that would otherwise leave an orphan.
+        let preferredBreaks = Set(breaks)
         var extras: [Int] = []
+        if readingFont != nil, cue.readingSyllables != nil {
+            // Longer Zhuyin lines occasionally need a Han-character fallback to
+            // avoid stranding a single character on the final line.
+            func isHan(_ character: Character) -> Bool {
+                character.unicodeScalars.contains { (0x3400...0x9FFF).contains($0.value) }
+            }
+            extras += (1..<chars.count).filter { isHan(chars[$0 - 1]) && isHan(chars[$0]) }
+        }
         for pair in zip(breaks, breaks.dropFirst()) where measured(line(pair.0, pair.1)) > width {
             extras += Array((pair.0 + 1)..<pair.1).filter { !closing.contains(chars[$0]) && !opening.contains(chars[$0 - 1]) }
         }
@@ -49,8 +58,11 @@ enum BalancedLineLayout {
                 let used = measured(candidate)
                 guard used <= width + 0.1 else { continue }
                 let slack = Double(max(0, width - used) / width)
-                let orphan = j == breaks.count - 1 && i > 0 && ScriptNormalization.characters(candidate.text).count < 3
-                let cost = 1000 + 100 * slack * slack + (orphan ? 3000 : 0) + costs[j]
+                let count = ScriptNormalization.characters(candidate.text).count
+                let orphanPenalty: Double = j == breaks.count - 1 && i > 0
+                    ? (count < 2 ? 6000 : count < 3 ? 1000 : 0) : 0
+                let wordSplit = preferredBreaks.contains(breaks[j]) ? 0.0 : 1500.0
+                let cost = 1000 + 100 * slack * slack + orphanPenalty + wordSplit + costs[j]
                 if cost < costs[i] { costs[i] = cost; next[i] = j }
             }
         }

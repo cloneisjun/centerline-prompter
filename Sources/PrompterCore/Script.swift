@@ -8,7 +8,7 @@ public enum ScriptLanguage: String, CaseIterable, Codable, Identifiable {
         case .korean: return "Korean"
         case .japanese: return "Japanese"
         case .english: return "English"
-        case .chinese: return "Chinese (Simplified)"
+        case .chinese: return "Chinese (Mandarin)"
         }
     }
     /// A character from the language's own writing system, used as its badge.
@@ -25,7 +25,7 @@ public enum ScriptLanguage: String, CaseIterable, Codable, Identifiable {
         case .english: return "English"
         case .korean: return "한국어"
         case .japanese: return "日本語"
-        case .chinese: return "简体中文"
+        case .chinese: return "中文"
         }
     }
     public var sample: String {
@@ -53,8 +53,8 @@ public struct ScriptCue: Identifiable, Equatable {
     public let text: String
     public let start: Int
     public let end: Int
-    public let pinyin: String?
-    public let pinyinSyllables: [String]?
+    public let reading: String?
+    public let readingSyllables: [String]?
 
     public func split(at position: Int) -> (read: String, unread: String) {
         let target = max(0, position - start)
@@ -73,10 +73,11 @@ public struct ScriptDocument {
     public let cues: [ScriptCue]
     public let characters: [Character]
 
-    public init(_ text: String, visualWidth: Int = 78, language: ScriptLanguage? = nil) {
+    public init(_ text: String, visualWidth: Int = 78, language: ScriptLanguage? = nil,
+                preserveChineseCharacters: Bool = false, chineseReadingStyle: ChineseReadingStyle = .pinyin) {
         var parts: [String] = []
         var buffer = ""
-        let source = language == .chinese ? ChineseReading.simplified(text) : text
+        let source = language == .chinese && !preserveChineseCharacters ? ChineseReading.simplified(text) : text
         let chars = Array(source)
         for (index, char) in chars.enumerated() {
             if char == "\n" {
@@ -93,12 +94,12 @@ public struct ScriptDocument {
         }
         if !buffer.isEmpty { parts.append(buffer) }
 
-        var chunks: [(text: String, pinyin: String?, syllables: [String]?)] = []
+        var chunks: [(text: String, reading: String?, syllables: [String]?)] = []
         for part in parts {
             var remaining = part.trimmingCharacters(in: .whitespacesAndNewlines)
             // Resolve polyphonic characters before wrapping so a narrow overlay
             // does not change the reading of a word split across two cues.
-            let readings = language == .chinese ? ChineseReading.syllables(for: remaining) : nil
+            let readings = language == .chinese ? ChineseReading.syllables(for: remaining, style: chineseReadingStyle) : nil
             var sourceOffset = 0
             while !remaining.isEmpty {
                 let count = TextBreaks.balancedPrefix(in: remaining, visualWidth: visualWidth)
@@ -109,7 +110,7 @@ public struct ScriptDocument {
                     if let readings {
                         reading = ChineseReading.format(Array(readings.dropFirst(sourceOffset).prefix(chunk.count)), source: chunk)
                     } else {
-                        reading = language == .chinese ? ChineseReading.pinyin(for: chunk) : nil
+                        reading = language == .chinese ? ChineseReading.reading(for: chunk, style: chineseReadingStyle) : nil
                     }
                     chunks.append((chunk, reading, readings.map { Array($0.dropFirst(sourceOffset).prefix(chunk.count)) }))
                 }
@@ -124,7 +125,7 @@ public struct ScriptDocument {
         for chunk in chunks {
             let start = stream.count
             stream += ScriptNormalization.characters(chunk.text)
-            result.append(ScriptCue(id: result.count, text: chunk.text, start: start, end: stream.count, pinyin: chunk.pinyin, pinyinSyllables: chunk.syllables))
+            result.append(ScriptCue(id: result.count, text: chunk.text, start: start, end: stream.count, reading: chunk.reading, readingSyllables: chunk.syllables))
         }
         cues = result
         characters = stream

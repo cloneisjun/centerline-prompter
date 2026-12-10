@@ -6,7 +6,7 @@ struct ReadingSurface: NSViewRepresentable {
     let cues: [ScriptCue]
     let position: Int
     let fontSize: Double
-    let showPinyin: Bool
+    let showReadingGuide: Bool
     let showNext: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -14,7 +14,7 @@ struct ReadingSurface: NSViewRepresentable {
 
     func updateNSView(_ view: ReadingCanvas, context: Context) {
         view.update(cues: cues, position: position, fontSize: fontSize,
-                    showPinyin: showPinyin, showNext: showNext, reduceMotion: reduceMotion)
+                    showReadingGuide: showReadingGuide, showNext: showNext, reduceMotion: reduceMotion)
     }
 }
 
@@ -23,7 +23,7 @@ final class ReadingCanvas: NSView {
     private struct Line {
         let range: NSRange
         let text: NSMutableAttributedString
-        let pinyin: NSAttributedString?
+        let reading: NSAttributedString?
         let top: CGFloat
         let bodyHeight: CGFloat
         let height: CGFloat
@@ -39,7 +39,7 @@ final class ReadingCanvas: NSView {
     private var position = 0
     private var currentIndex = 0
     private var fontSize = 38.0
-    private var showPinyin = false
+    private var showReadingGuide = false
     private var showNext = true
     private var reduceMotion = false
     private var layoutWidth: CGFloat = -1
@@ -53,14 +53,14 @@ final class ReadingCanvas: NSView {
     override func hitTest(_ point: NSPoint) -> NSView? { nil }
 
     func update(cues: [ScriptCue], position: Int, fontSize: Double,
-                showPinyin: Bool, showNext: Bool, reduceMotion: Bool) {
-        let relayout = self.cues != cues || self.fontSize != fontSize || self.showPinyin != showPinyin
+                showReadingGuide: Bool, showNext: Bool, reduceMotion: Bool) {
+        let relayout = self.cues != cues || self.fontSize != fontSize || self.showReadingGuide != showReadingGuide
             || layoutWidth != bounds.width
         let reset = relayout || position < self.position || self.showNext != showNext
         self.cues = cues
         self.position = position
         self.fontSize = fontSize
-        self.showPinyin = showPinyin
+        self.showReadingGuide = showReadingGuide
         self.showNext = showNext
         self.reduceMotion = reduceMotion
         currentIndex = cues.firstIndex(where: { position < $0.end }) ?? max(0, cues.count - 1)
@@ -108,15 +108,15 @@ final class ReadingCanvas: NSView {
         rows = cues.map { cue in
             let font = NSFont.systemFont(ofSize: fontSize, weight: .semibold)
             let rubySize = max(16, fontSize * 0.52)
-            let rubyFont = showPinyin ? NSFont.systemFont(ofSize: rubySize, weight: .medium) : nil
-            let wrapped = BalancedLineLayout.lines(cue: cue, font: font, pinyinFont: rubyFont, width: width - 4)
+            let rubyFont = showReadingGuide ? NSFont.systemFont(ofSize: rubySize, weight: .medium) : nil
+            let wrapped = BalancedLineLayout.lines(cue: cue, font: font, readingFont: rubyFont, width: width - 4)
             var lineTop: CGFloat = 0
             let lines = wrapped.map { wrapped -> Line in
                 let text = attributed(wrapped.text, size: fontSize, weight: .semibold, lineSpacing: 0)
                 let bodyHeight = ceil(text.size().height)
-                let pinyin = wrapped.pinyin.map { attributed($0, size: rubySize, weight: .medium, lineSpacing: 0) }
-                let height = bodyHeight + (pinyin.map { 6 + ceil($0.size().height) } ?? 0)
-                let line = Line(range: wrapped.range, text: text, pinyin: pinyin, top: lineTop, bodyHeight: bodyHeight, height: height)
+                let reading = wrapped.reading.map { attributed($0, size: rubySize, weight: .medium, lineSpacing: 0) }
+                let height = bodyHeight + (reading.map { 6 + ceil($0.size().height) } ?? 0)
+                let line = Line(range: wrapped.range, text: text, reading: reading, top: lineTop, bodyHeight: bodyHeight, height: height)
                 lineTop += height + 8
                 return line
             }
@@ -128,7 +128,7 @@ final class ReadingCanvas: NSView {
     }
 
     func lineTexts(forCue index: Int) -> [String] { rows[index].lines.map { $0.text.string } }
-    func lineWidths(forCue index: Int) -> [CGFloat] { rows[index].lines.map { max($0.text.size().width, $0.pinyin?.size().width ?? 0) } }
+    func lineWidths(forCue index: Int) -> [CGFloat] { rows[index].lines.map { max($0.text.size().width, $0.reading?.size().width ?? 0) } }
 
     private func updateDestination(reset: Bool) {
         guard rows.indices.contains(currentIndex) else { stopTimer(); return }
@@ -202,8 +202,8 @@ final class ReadingCanvas: NSView {
                     line.text.addAttribute(.foregroundColor, value: NSColor.white.withAlphaComponent(0.38), range: NSRange(location: 0, length: read))
                 }
                 line.text.draw(in: NSRect(x: frame.minX, y: frame.minY + line.top, width: frame.width, height: line.bodyHeight))
-                if let pinyin = line.pinyin {
-                    pinyin.draw(in: NSRect(x: frame.minX, y: frame.minY + line.top + line.bodyHeight + 6,
+                if let reading = line.reading {
+                    reading.draw(in: NSRect(x: frame.minX, y: frame.minY + line.top + line.bodyHeight + 6,
                                           width: frame.width, height: line.height - line.bodyHeight - 6))
                 }
             }

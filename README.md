@@ -57,8 +57,8 @@ Centerline keeps your script near the camera while you record. It matches the wo
 | --- | --- |
 | **Follow your speech** | Spoken words advance the script. Silence holds your place, completed text fades, and the next sentence stays visible. |
 | **Stay near the camera** | Float the prompter over Photo Booth or place it freely, and tune it with a live preview. Lock it so clicks reach the camera controls underneath. |
-| **Read in four languages** | Paste English, Korean, Japanese, or Simplified Chinese. The language is detected from the script, with no setting to choose. Each language has a ready-to-read sample. |
-| **Get Chinese reading support** | Tone-marked pinyin appears below the current and upcoming text and in Cues. Traditional Chinese input is displayed as Simplified Chinese. |
+| **Read in four languages** | Paste English, Korean, Japanese, or Mandarin Chinese. The language is detected from the script, with no setting to choose. Each language has a ready-to-read sample. |
+| **Get Chinese reading support** | Choose Pinyin or Zhuyin (注音) below the current and upcoming text and in Cues. Enable **Original characters** to preserve Traditional Chinese. |
 | **Rehearse and recover your place** | Click any cue, go back or forward, restart from the beginning, and watch reading progress. Global shortcuts work while another app is active. |
 | **Keep drafts on your Mac** | Import and export text files, resume an automatically saved draft, and use Apple’s local speech models without an API key or subscription. |
 
@@ -132,7 +132,7 @@ Prepare your script and adjust the prompter before recording. This screenshot us
 
 <p><img src="docs/images/cue-view.jpg" width="960" alt="Centerline Cues showing Chinese sentences with tone-marked pinyin: two read cues with check marks, the current cue highlighted, and the Pinyin switch turned on"></p>
 
-Click any sentence to choose your starting point. Pinyin is generated offline and helps with pronunciation; it is not part of the text matched against your speech. The **Pinyin** switch appears for Chinese scripts and applies to the current sentence, upcoming text, and Cues.
+Click any sentence to choose your starting point. Reading guides are generated offline and are not part of the text matched against your speech. For a Chinese script, enable **Original characters** to keep Traditional Chinese and select **Zhuyin (注音)** under **Notation**. The **Reading guide** switch applies to the current sentence, upcoming text, and Cues. These preferences are saved on your Mac.
 
 </details>
 

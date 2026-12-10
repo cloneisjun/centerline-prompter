@@ -10,6 +10,17 @@ enum PrompterResources {
     }
 }
 
+public enum ChineseReadingStyle: String, CaseIterable, Identifiable {
+    case pinyin, zhuyin
+    public var id: String { rawValue }
+    public var title: String {
+        switch self {
+        case .pinyin: return "Pinyin"
+        case .zhuyin: return "Zhuyin (注音)"
+        }
+    }
+}
+
 /// Uses a bundled, version-pinned dictionary. No script text leaves the device.
 public enum ChineseReading {
     private static let engine = PinyinEngine()
@@ -21,13 +32,27 @@ public enum ChineseReading {
     }
 
     public static func pinyin(for text: String) -> String? {
-        guard let syllables = syllables(for: text) else { return nil }
+        reading(for: text, style: .pinyin)
+    }
+
+    public static func reading(for text: String, style: ChineseReadingStyle) -> String? {
+        guard let syllables = syllables(for: text, style: style) else { return nil }
         return format(syllables, source: text)
     }
 
-    static func syllables(for text: String) -> [String]? {
-        guard text.unicodeScalars.contains(where: isHan) else { return nil }
-        return engine.syllables(for: simplified(text))
+    static func syllables(for text: String, style: ChineseReadingStyle = .pinyin) -> [String]? {
+        guard text.unicodeScalars.contains(where: isHan),
+              let pinyin = engine.syllables(for: simplified(text)),
+              pinyin.count == text.count else { return nil }
+        guard style == .zhuyin else { return pinyin }
+        return zip(text, pinyin).map { character, syllable in
+            // Transform only Han readings, never English words, numbers, or emoji.
+            guard character.unicodeScalars.contains(where: isHan),
+                  let zhuyin = syllable.applyingTransform(StringTransform("Latin-Bopomofo"), reverse: false)
+            else { return syllable }
+            // Taiwan's horizontal notation puts the neutral-tone dot first.
+            return zhuyin.hasSuffix("˙") ? "˙" + zhuyin.dropLast() : zhuyin
+        }
     }
 
     public static func format(_ syllables: [String], source: String) -> String {
