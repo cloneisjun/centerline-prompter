@@ -92,8 +92,6 @@ Everything happens in one window. The numbers match the table below.
 - **Works while Photo Booth is in front:** Global shortcuts start, pause, and move between cues. See [Keyboard shortcuts](#keyboard-shortcuts).
 - **Stays on your Mac:** Drafts save automatically, and Apple’s on-device speech models do the listening, with no account or API key.
 
-Coming from v0.3? See [what changed in v0.4](docs/ui-changes.md).
-
 ## Quick start
 
 ### 1. Build the app
