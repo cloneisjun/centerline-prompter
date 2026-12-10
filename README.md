@@ -51,15 +51,6 @@ Scroll horizontally to explore the demos →
 
 Centerline keeps your script near the camera while you record. It matches the words you say, dims the text you have read, and brings the next sentence into place. Pause, slow down, or rehearse a line at your own pace.
 
-<details>
-<summary>About these demos</summary>
-
-The English demo replays recorded footage through Centerline’s speech-following overlay. The Japanese and Chinese clips use Hyeongjun’s recorded Clone introductions and the same native overlay, with reading progress replayed from caption timings. They illustrate the reading experience, not a live recognition benchmark. Each GIF loops for 10 seconds at 800 × 560; the Photo Booth gallery is cropped out. The interface is English; the script language is your choice.
-
-Centerline converts Traditional Chinese input to Simplified Chinese for display and recognition; the Traditional Chinese input clip shows that behavior, with pinyin enabled. The two Chinese clips use different excerpts from the same Mandarin recording.
-
-</details>
-
 ## What you can do
 
 | Feature | In practice |
